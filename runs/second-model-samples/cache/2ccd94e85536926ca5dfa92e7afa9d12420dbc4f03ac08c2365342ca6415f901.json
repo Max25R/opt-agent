@@ -1,0 +1,234 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 16000,
+  "system": "You are an operations research analyst. Turn the user's word problem into a linear or mixed-integer program.\n\n- Declare one variable per decision, named after what it counts or measures.\n- Make a variable integer if it counts whole things (vehicles, trips, people, products, servings). Keep it continuous for divisible quantities (kilograms, acres, hours, money).\n- Variables are >= 0 unless the problem says otherwise.\n- Write every requirement the text states as a constraint, and add none it doesn't state.\n- Use the numbers exactly as given; write percentages as fractions (30% -> 0.3).\n- Every variable must appear with a nonzero coefficient somewhere.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Imagine a futuristic transportation network that connects 9 major cities across a vast region, designed to maximize the efficiency of cargo transport from the central hub to a key distribution center. Each city in this network is connected by high-capacity routes, with the ability to transport a significant volume of goods measured in thousands of tons.\n\nHere's a detailed layout of the transportation capacities between each pair of cities:\n\n- From City 0 (Central Hub): Cargo can be sent to City 1 (1 ton), City 2 (16 tons), City 3 (8 tons), City 4 (18 tons), City 5 (4 tons), City 6 (0 tons, indicating no direct route), City 7 (8 tons), and City 8 (5 tons).\n- From City 1: Cargo can be dispatched to City 0 (15 tons), City 2 (11 tons), City 3 (8 tons), City 4 (13 tons), City 5 (2 tons), City 6 (1 ton), City 7 (7 tons), and City 8 (6 tons).\n- From City 2: Shipments can go to City 0 (15 tons), City 1 (4 tons), City 3 (3 tons), City 4 (1 ton), City 5 (13 tons), City 6 (13 tons), City 7 (11 tons), and City 8 (9 tons).\n- From City 3: Goods can be transported to City 0 (4 tons), City 1 (16 tons), City 2 (8 tons), City 4 (12 tons), City 5 (18 tons), City 6 (19 tons), City 7 (8 tons), and City 8 (11 tons).\n- From City 4: Cargo movement is possible to City 0 (4 tons), City 1 (19 tons), City 2 (3 tons), City 3 (2 tons), City 5 (6 tons), City 6 (1 ton), City 7 (13 tons), and City 8 (14 tons).\n- From City 5: Shipments can be directed to City 0 (6 tons), City 1 (19 tons), City 2 (15 tons), City 3 (10 tons), City 4 (16 tons), City 6 (17 tons), City 7 (15 tons), and City 8 (17 tons).\n- From City 6: Cargo can be routed to City 0 (13 tons), City 1 (7 tons), City 2 (13 tons), City 3 (4 tons), City 4 (14 tons), City 5 (3 tons), City 7 (8 tons), and City 8 (8 tons).\n- From City 7: Goods can be moved to City 0 (10 tons), City 1 (6 tons), City 2 (19 tons), City 3 (1 ton), City 4 (12 tons), City 5 (6 tons), City 6 (9 tons), and City 8 (14 tons).\n- From City 8 (Key Distribution Center): This city receives and dispatches goods but primarily serves as the endpoint for cargo coming from the Central Hub.\n\nA capacity of \"0\" in this context indicates that there is no established route for direct cargo transport between those two cities.\n\nThe challenge is to determine the maximum amount of cargo, in thousands of tons, that can be transported from the Central Hub (City 0) to the Key Distribution Center (City 8), ensuring that the flow of goods through each route does not surpass its highest capacity. What is the optimal value of cargo that can be moved from the Central Hub to the Key Distribution Center?"
+   }
+  ],
+  "thinking": {
+   "type": "adaptive",
+   "display": "omitted"
+  },
+  "output_config": {
+   "effort": "medium",
+   "format": {
+    "type": "json_schema",
+    "schema": {
+     "$defs": {
+      "Constraint": {
+       "type": "object",
+       "title": "Constraint",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "A short label, e.g. 'budget'",
+         "title": "Name"
+        },
+        "terms": {
+         "type": "array",
+         "description": "The left-hand side",
+         "title": "Terms",
+         "items": {
+          "$ref": "#/$defs/Term"
+         }
+        },
+        "sense": {
+         "type": "string",
+         "enum": [
+          "<=",
+          ">=",
+          "=="
+         ],
+         "title": "Sense"
+        },
+        "rhs": {
+         "type": "number",
+         "description": "The right-hand side constant",
+         "title": "Rhs"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "terms",
+        "sense",
+        "rhs"
+       ]
+      },
+      "Objective": {
+       "type": "object",
+       "title": "Objective",
+       "properties": {
+        "sense": {
+         "type": "string",
+         "enum": [
+          "min",
+          "max"
+         ],
+         "title": "Sense"
+        },
+        "terms": {
+         "type": "array",
+         "description": "The linear expression to optimize",
+         "title": "Terms",
+         "items": {
+          "$ref": "#/$defs/Term"
+         }
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "sense",
+        "terms"
+       ]
+      },
+      "Term": {
+       "type": "object",
+       "title": "Term",
+       "properties": {
+        "var": {
+         "type": "string",
+         "description": "The name of a declared variable",
+         "title": "Var"
+        },
+        "coef": {
+         "type": "number",
+         "title": "Coef"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "var",
+        "coef"
+       ]
+      },
+      "Variable": {
+       "type": "object",
+       "title": "Variable",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "What the variable counts or measures, e.g. 'trucks'",
+         "title": "Name"
+        },
+        "lower": {
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Lower bound, or null for none\n\n{default: 0.0}",
+         "title": "Lower"
+        },
+        "upper": {
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Upper bound, or null for none\n\n{default: None}",
+         "title": "Upper"
+        },
+        "integer": {
+         "type": "boolean",
+         "description": "True if it counts whole things\n\n{default: False}",
+         "title": "Integer"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "name"
+       ]
+      }
+     },
+     "type": "object",
+     "title": "LPModel",
+     "properties": {
+      "variables": {
+       "type": "array",
+       "title": "Variables",
+       "items": {
+        "$ref": "#/$defs/Variable"
+       }
+      },
+      "objective": {
+       "$ref": "#/$defs/Objective"
+      },
+      "constraints": {
+       "type": "array",
+       "title": "Constraints",
+       "items": {
+        "$ref": "#/$defs/Constraint"
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "variables",
+      "objective",
+      "constraints"
+     ]
+    }
+   }
+  }
+ },
+ "response": {
+  "id": "msg_011ChM4PdyLNbf7SQyWDacr2",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"variables\":[{\"name\":\"f_0_1\",\"upper\":1},{\"name\":\"f_0_2\",\"upper\":16},{\"name\":\"f_0_3\",\"upper\":8},{\"name\":\"f_0_4\",\"upper\":18},{\"name\":\"f_0_5\",\"upper\":4},{\"name\":\"f_0_7\",\"upper\":8},{\"name\":\"f_0_8\",\"upper\":5},{\"name\":\"f_1_2\",\"upper\":11},{\"name\":\"f_1_3\",\"upper\":8},{\"name\":\"f_1_4\",\"upper\":13},{\"name\":\"f_1_5\",\"upper\":2},{\"name\":\"f_1_6\",\"upper\":1},{\"name\":\"f_1_7\",\"upper\":7},{\"name\":\"f_1_8\",\"upper\":6},{\"name\":\"f_2_1\",\"upper\":4},{\"name\":\"f_2_3\",\"upper\":3},{\"name\":\"f_2_4\",\"upper\":1},{\"name\":\"f_2_5\",\"upper\":13},{\"name\":\"f_2_6\",\"upper\":13},{\"name\":\"f_2_7\",\"upper\":11},{\"name\":\"f_2_8\",\"upper\":9},{\"name\":\"f_3_1\",\"upper\":16},{\"name\":\"f_3_2\",\"upper\":8},{\"name\":\"f_3_4\",\"upper\":12},{\"name\":\"f_3_5\",\"upper\":18},{\"name\":\"f_3_6\",\"upper\":19},{\"name\":\"f_3_7\",\"upper\":8},{\"name\":\"f_3_8\",\"upper\":11},{\"name\":\"f_4_1\",\"upper\":19},{\"name\":\"f_4_2\",\"upper\":3},{\"name\":\"f_4_3\",\"upper\":2},{\"name\":\"f_4_5\",\"upper\":6},{\"name\":\"f_4_6\",\"upper\":1},{\"name\":\"f_4_7\",\"upper\":13},{\"name\":\"f_4_8\",\"upper\":14},{\"name\":\"f_5_1\",\"upper\":19},{\"name\":\"f_5_2\",\"upper\":15},{\"name\":\"f_5_3\",\"upper\":10},{\"name\":\"f_5_4\",\"upper\":16},{\"name\":\"f_5_6\",\"upper\":17},{\"name\":\"f_5_7\",\"upper\":15},{\"name\":\"f_5_8\",\"upper\":17},{\"name\":\"f_6_1\",\"upper\":7},{\"name\":\"f_6_2\",\"upper\":13},{\"name\":\"f_6_3\",\"upper\":4},{\"name\":\"f_6_4\",\"upper\":14},{\"name\":\"f_6_5\",\"upper\":3},{\"name\":\"f_6_7\",\"upper\":8},{\"name\":\"f_6_8\",\"upper\":8},{\"name\":\"f_7_1\",\"upper\":6},{\"name\":\"f_7_2\",\"upper\":19},{\"name\":\"f_7_3\",\"upper\":1},{\"name\":\"f_7_4\",\"upper\":12},{\"name\":\"f_7_5\",\"upper\":6},{\"name\":\"f_7_6\",\"upper\":9},{\"name\":\"f_7_8\",\"upper\":14}],\"objective\":{\"sense\":\"max\",\"terms\":[{\"var\":\"f_0_8\",\"coef\":1},{\"var\":\"f_1_8\",\"coef\":1},{\"var\":\"f_2_8\",\"coef\":1},{\"var\":\"f_3_8\",\"coef\":1},{\"var\":\"f_4_8\",\"coef\":1},{\"var\":\"f_5_8\",\"coef\":1},{\"var\":\"f_6_8\",\"coef\":1},{\"var\":\"f_7_8\",\"coef\":1}]},\"constraints\":[{\"name\":\"balance_1\",\"terms\":[{\"var\":\"f_0_1\",\"coef\":1},{\"var\":\"f_2_1\",\"coef\":1},{\"var\":\"f_3_1\",\"coef\":1},{\"var\":\"f_4_1\",\"coef\":1},{\"var\":\"f_5_1\",\"coef\":1},{\"var\":\"f_6_1\",\"coef\":1},{\"var\":\"f_7_1\",\"coef\":1},{\"var\":\"f_1_2\",\"coef\":-1},{\"var\":\"f_1_3\",\"coef\":-1},{\"var\":\"f_1_4\",\"coef\":-1},{\"var\":\"f_1_5\",\"coef\":-1},{\"var\":\"f_1_6\",\"coef\":-1},{\"var\":\"f_1_7\",\"coef\":-1},{\"var\":\"f_1_8\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_2\",\"terms\":[{\"var\":\"f_0_2\",\"coef\":1},{\"var\":\"f_1_2\",\"coef\":1},{\"var\":\"f_3_2\",\"coef\":1},{\"var\":\"f_4_2\",\"coef\":1},{\"var\":\"f_5_2\",\"coef\":1},{\"var\":\"f_6_2\",\"coef\":1},{\"var\":\"f_7_2\",\"coef\":1},{\"var\":\"f_2_1\",\"coef\":-1},{\"var\":\"f_2_3\",\"coef\":-1},{\"var\":\"f_2_4\",\"coef\":-1},{\"var\":\"f_2_5\",\"coef\":-1},{\"var\":\"f_2_6\",\"coef\":-1},{\"var\":\"f_2_7\",\"coef\":-1},{\"var\":\"f_2_8\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_3\",\"terms\":[{\"var\":\"f_0_3\",\"coef\":1},{\"var\":\"f_1_3\",\"coef\":1},{\"var\":\"f_2_3\",\"coef\":1},{\"var\":\"f_4_3\",\"coef\":1},{\"var\":\"f_5_3\",\"coef\":1},{\"var\":\"f_6_3\",\"coef\":1},{\"var\":\"f_7_3\",\"coef\":1},{\"var\":\"f_3_1\",\"coef\":-1},{\"var\":\"f_3_2\",\"coef\":-1},{\"var\":\"f_3_4\",\"coef\":-1},{\"var\":\"f_3_5\",\"coef\":-1},{\"var\":\"f_3_6\",\"coef\":-1},{\"var\":\"f_3_7\",\"coef\":-1},{\"var\":\"f_3_8\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_4\",\"terms\":[{\"var\":\"f_0_4\",\"coef\":1},{\"var\":\"f_1_4\",\"coef\":1},{\"var\":\"f_2_4\",\"coef\":1},{\"var\":\"f_3_4\",\"coef\":1},{\"var\":\"f_5_4\",\"coef\":1},{\"var\":\"f_6_4\",\"coef\":1},{\"var\":\"f_7_4\",\"coef\":1},{\"var\":\"f_4_1\",\"coef\":-1},{\"var\":\"f_4_2\",\"coef\":-1},{\"var\":\"f_4_3\",\"coef\":-1},{\"var\":\"f_4_5\",\"coef\":-1},{\"var\":\"f_4_6\",\"coef\":-1},{\"var\":\"f_4_7\",\"coef\":-1},{\"var\":\"f_4_8\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_5\",\"terms\":[{\"var\":\"f_0_5\",\"coef\":1},{\"var\":\"f_1_5\",\"coef\":1},{\"var\":\"f_2_5\",\"coef\":1},{\"var\":\"f_3_5\",\"coef\":1},{\"var\":\"f_4_5\",\"coef\":1},{\"var\":\"f_6_5\",\"coef\":1},{\"var\":\"f_7_5\",\"coef\":1},{\"var\":\"f_5_1\",\"coef\":-1},{\"var\":\"f_5_2\",\"coef\":-1},{\"var\":\"f_5_3\",\"coef\":-1},{\"var\":\"f_5_4\",\"coef\":-1},{\"var\":\"f_5_6\",\"coef\":-1},{\"var\":\"f_5_7\",\"coef\":-1},{\"var\":\"f_5_8\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_6\",\"terms\":[{\"var\":\"f_1_6\",\"coef\":1},{\"var\":\"f_2_6\",\"coef\":1},{\"var\":\"f_3_6\",\"coef\":1},{\"var\":\"f_4_6\",\"coef\":1},{\"var\":\"f_5_6\",\"coef\":1},{\"var\":\"f_7_6\",\"coef\":1},{\"var\":\"f_6_1\",\"coef\":-1},{\"var\":\"f_6_2\",\"coef\":-1},{\"var\":\"f_6_3\",\"coef\":-1},{\"var\":\"f_6_4\",\"coef\":-1},{\"var\":\"f_6_5\",\"coef\":-1},{\"var\":\"f_6_7\",\"coef\":-1},{\"var\":\"f_6_8\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_7\",\"terms\":[{\"var\":\"f_0_7\",\"coef\":1},{\"var\":\"f_1_7\",\"coef\":1},{\"var\":\"f_2_7\",\"coef\":1},{\"var\":\"f_3_7\",\"coef\":1},{\"var\":\"f_4_7\",\"coef\":1},{\"var\":\"f_5_7\",\"coef\":1},{\"var\":\"f_6_7\",\"coef\":1},{\"var\":\"f_7_1\",\"coef\":-1},{\"var\":\"f_7_2\",\"coef\":-1},{\"var\":\"f_7_3\",\"coef\":-1},{\"var\":\"f_7_4\",\"coef\":-1},{\"var\":\"f_7_5\",\"coef\":-1},{\"var\":\"f_7_6\",\"coef\":-1},{\"var\":\"f_7_8\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0}]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "inference_geo": "global",
+   "input_tokens": 2681,
+   "output_tokens": 3615,
+   "output_tokens_details": {
+    "thinking_tokens": 759
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "info": {
+  "request_sha256": "a4cffc99ee41acb22581d4beb79ed43629e697f0c16e7ff4e7842e5255369e69",
+  "tries": 1,
+  "latency_s": 20.962162084062584,
+  "retry_s": 0.0,
+  "cached": false,
+  "error": null
+ },
+ "sample": 2
+}

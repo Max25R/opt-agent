@@ -1,0 +1,234 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 16000,
+  "system": "You are an operations research analyst. Turn the user's word problem into a linear or mixed-integer program.\n\n- Declare one variable per decision, named after what it counts or measures.\n- Make a variable integer if it counts whole things (vehicles, trips, people, products, servings). Keep it continuous for divisible quantities (kilograms, acres, hours, money).\n- Variables are >= 0 unless the problem says otherwise.\n- Write every requirement the text states as a constraint, and add none it doesn't state.\n- Use the numbers exactly as given; write percentages as fractions (30% -> 0.3).\n- Every variable must appear with a nonzero coefficient somewhere.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Imagine a futuristic transportation network connecting 9 major hubs across a sprawling metropolis, each designed to swiftly move resources from the main distribution center to a critical operations base. This network is meticulously engineered with roads of varying capacities, ensuring the smooth flow of essential supplies.\n\nThe city's network is as follows, with each road's capacity measured in thousands of units of resources that can be transported per hour:\n\n- From Hub 0 (Source): Roads lead to Hub 1 (4 units), Hub 2 (7 units), Hub 3 (15 units), Hub 4 (4 units), Hub 5 (7 units), Hub 6 (2 units), Hub 7 (10 units), and Hub 8 (12 units).\n- From Hub 1: Roads lead to Hub 2 (17 units), Hub 3 (2 units), Hub 4 (5 units), Hub 5 (1 unit), Hub 6 (10 units), Hub 7 (14 units), and Hub 8 (5 units).\n- From Hub 2: Roads lead to Hub 1 (7 units), Hub 3 (17 units), Hub 4 (9 units), Hub 5 (13 units), Hub 6 (10 units), Hub 7 (7 units), and Hub 8 (5 units).\n- From Hub 3: Roads lead to Hub 1 (16 units), Hub 2 (4 units), Hub 4 (11 units), Hub 5 (9 units), Hub 6 (12 units), Hub 7 (18 units), and Hub 8 (12 units).\n- From Hub 4: Roads lead to Hub 1 (3 units), Hub 2 (0 units), Hub 3 (18 units), Hub 5 (5 units), Hub 6 (2 units), and Hub 8 (19 units).\n- From Hub 5: Roads lead to Hub 1 (15 units), Hub 2 (7 units), Hub 3 (20 units), Hub 4 (20 units), Hub 6 (20 units), Hub 7 (12 units), and Hub 8 (9 units).\n- From Hub 6: Roads lead to Hub 1 (8 units), Hub 2 (14 units), Hub 3 (13 units), Hub 4 (1 unit), Hub 5 (17 units), Hub 7 (10 units), and Hub 8 (19 units).\n- From Hub 7: Roads lead to Hub 1 (5 units), Hub 2 (5 units), Hub 3 (16 units), Hub 4 (5 units), Hub 5 (7 units), Hub 6 (3 units), and Hub 8 (19 units).\n- From Hub 8 (Destination): Roads lead back to Hub 1 (19 units), Hub 2 (18 units), Hub 3 (0 units), Hub 4 (4 units), Hub 5 (7 units), Hub 6 (1 unit), and Hub 7 (20 units).\n\nA capacity of \"0\" indicates that there is no direct road connecting those two hubs.\n\nThis complex system has been designed with an aim to maximize the resources transported from Hub 0, the primary distribution center, to Hub 8, the critical operations base, without exceeding the capacity of the roads connecting these hubs.\n\nThe challenge: What is the maximum amount of resources, in thousands of units, that can be transported from the primary distribution center (Hub 0) to the critical operations base (Hub 8) per hour?"
+   }
+  ],
+  "thinking": {
+   "type": "adaptive",
+   "display": "omitted"
+  },
+  "output_config": {
+   "effort": "medium",
+   "format": {
+    "type": "json_schema",
+    "schema": {
+     "$defs": {
+      "Constraint": {
+       "type": "object",
+       "title": "Constraint",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "A short label, e.g. 'budget'",
+         "title": "Name"
+        },
+        "terms": {
+         "type": "array",
+         "description": "The left-hand side",
+         "title": "Terms",
+         "items": {
+          "$ref": "#/$defs/Term"
+         }
+        },
+        "sense": {
+         "type": "string",
+         "enum": [
+          "<=",
+          ">=",
+          "=="
+         ],
+         "title": "Sense"
+        },
+        "rhs": {
+         "type": "number",
+         "description": "The right-hand side constant",
+         "title": "Rhs"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "terms",
+        "sense",
+        "rhs"
+       ]
+      },
+      "Objective": {
+       "type": "object",
+       "title": "Objective",
+       "properties": {
+        "sense": {
+         "type": "string",
+         "enum": [
+          "min",
+          "max"
+         ],
+         "title": "Sense"
+        },
+        "terms": {
+         "type": "array",
+         "description": "The linear expression to optimize",
+         "title": "Terms",
+         "items": {
+          "$ref": "#/$defs/Term"
+         }
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "sense",
+        "terms"
+       ]
+      },
+      "Term": {
+       "type": "object",
+       "title": "Term",
+       "properties": {
+        "var": {
+         "type": "string",
+         "description": "The name of a declared variable",
+         "title": "Var"
+        },
+        "coef": {
+         "type": "number",
+         "title": "Coef"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "var",
+        "coef"
+       ]
+      },
+      "Variable": {
+       "type": "object",
+       "title": "Variable",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "What the variable counts or measures, e.g. 'trucks'",
+         "title": "Name"
+        },
+        "lower": {
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Lower bound, or null for none\n\n{default: 0.0}",
+         "title": "Lower"
+        },
+        "upper": {
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Upper bound, or null for none\n\n{default: None}",
+         "title": "Upper"
+        },
+        "integer": {
+         "type": "boolean",
+         "description": "True if it counts whole things\n\n{default: False}",
+         "title": "Integer"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "name"
+       ]
+      }
+     },
+     "type": "object",
+     "title": "LPModel",
+     "properties": {
+      "variables": {
+       "type": "array",
+       "title": "Variables",
+       "items": {
+        "$ref": "#/$defs/Variable"
+       }
+      },
+      "objective": {
+       "$ref": "#/$defs/Objective"
+      },
+      "constraints": {
+       "type": "array",
+       "title": "Constraints",
+       "items": {
+        "$ref": "#/$defs/Constraint"
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "variables",
+      "objective",
+      "constraints"
+     ]
+    }
+   }
+  }
+ },
+ "response": {
+  "id": "msg_011ChM55D7jC4nvu6pRUfthu",
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"variables\":[{\"name\":\"f01\",\"upper\":4},{\"name\":\"f02\",\"upper\":7},{\"name\":\"f03\",\"upper\":15},{\"name\":\"f04\",\"upper\":4},{\"name\":\"f05\",\"upper\":7},{\"name\":\"f06\",\"upper\":2},{\"name\":\"f07\",\"upper\":10},{\"name\":\"f08\",\"upper\":12},{\"name\":\"f12\",\"upper\":17},{\"name\":\"f13\",\"upper\":2},{\"name\":\"f14\",\"upper\":5},{\"name\":\"f15\",\"upper\":1},{\"name\":\"f16\",\"upper\":10},{\"name\":\"f17\",\"upper\":14},{\"name\":\"f18\",\"upper\":5},{\"name\":\"f21\",\"upper\":7},{\"name\":\"f23\",\"upper\":17},{\"name\":\"f24\",\"upper\":9},{\"name\":\"f25\",\"upper\":13},{\"name\":\"f26\",\"upper\":10},{\"name\":\"f27\",\"upper\":7},{\"name\":\"f28\",\"upper\":5},{\"name\":\"f31\",\"upper\":16},{\"name\":\"f32\",\"upper\":4},{\"name\":\"f34\",\"upper\":11},{\"name\":\"f35\",\"upper\":9},{\"name\":\"f36\",\"upper\":12},{\"name\":\"f37\",\"upper\":18},{\"name\":\"f38\",\"upper\":12},{\"name\":\"f41\",\"upper\":3},{\"name\":\"f43\",\"upper\":18},{\"name\":\"f45\",\"upper\":5},{\"name\":\"f46\",\"upper\":2},{\"name\":\"f48\",\"upper\":19},{\"name\":\"f51\",\"upper\":15},{\"name\":\"f52\",\"upper\":7},{\"name\":\"f53\",\"upper\":20},{\"name\":\"f54\",\"upper\":20},{\"name\":\"f56\",\"upper\":20},{\"name\":\"f57\",\"upper\":12},{\"name\":\"f58\",\"upper\":9},{\"name\":\"f61\",\"upper\":8},{\"name\":\"f62\",\"upper\":14},{\"name\":\"f63\",\"upper\":13},{\"name\":\"f64\",\"upper\":1},{\"name\":\"f65\",\"upper\":17},{\"name\":\"f67\",\"upper\":10},{\"name\":\"f68\",\"upper\":19},{\"name\":\"f71\",\"upper\":5},{\"name\":\"f72\",\"upper\":5},{\"name\":\"f73\",\"upper\":16},{\"name\":\"f74\",\"upper\":5},{\"name\":\"f75\",\"upper\":7},{\"name\":\"f76\",\"upper\":3},{\"name\":\"f78\",\"upper\":19}],\"objective\":{\"sense\":\"max\",\"terms\":[{\"var\":\"f08\",\"coef\":1},{\"var\":\"f18\",\"coef\":1},{\"var\":\"f28\",\"coef\":1},{\"var\":\"f38\",\"coef\":1},{\"var\":\"f48\",\"coef\":1},{\"var\":\"f58\",\"coef\":1},{\"var\":\"f68\",\"coef\":1},{\"var\":\"f78\",\"coef\":1}]},\"constraints\":[{\"name\":\"balance_hub1\",\"terms\":[{\"var\":\"f01\",\"coef\":1},{\"var\":\"f21\",\"coef\":1},{\"var\":\"f31\",\"coef\":1},{\"var\":\"f41\",\"coef\":1},{\"var\":\"f51\",\"coef\":1},{\"var\":\"f61\",\"coef\":1},{\"var\":\"f71\",\"coef\":1},{\"var\":\"f12\",\"coef\":-1},{\"var\":\"f13\",\"coef\":-1},{\"var\":\"f14\",\"coef\":-1},{\"var\":\"f15\",\"coef\":-1},{\"var\":\"f16\",\"coef\":-1},{\"var\":\"f17\",\"coef\":-1},{\"var\":\"f18\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_hub2\",\"terms\":[{\"var\":\"f02\",\"coef\":1},{\"var\":\"f12\",\"coef\":1},{\"var\":\"f32\",\"coef\":1},{\"var\":\"f52\",\"coef\":1},{\"var\":\"f62\",\"coef\":1},{\"var\":\"f72\",\"coef\":1},{\"var\":\"f21\",\"coef\":-1},{\"var\":\"f23\",\"coef\":-1},{\"var\":\"f24\",\"coef\":-1},{\"var\":\"f25\",\"coef\":-1},{\"var\":\"f26\",\"coef\":-1},{\"var\":\"f27\",\"coef\":-1},{\"var\":\"f28\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_hub3\",\"terms\":[{\"var\":\"f03\",\"coef\":1},{\"var\":\"f13\",\"coef\":1},{\"var\":\"f23\",\"coef\":1},{\"var\":\"f43\",\"coef\":1},{\"var\":\"f53\",\"coef\":1},{\"var\":\"f63\",\"coef\":1},{\"var\":\"f73\",\"coef\":1},{\"var\":\"f31\",\"coef\":-1},{\"var\":\"f32\",\"coef\":-1},{\"var\":\"f34\",\"coef\":-1},{\"var\":\"f35\",\"coef\":-1},{\"var\":\"f36\",\"coef\":-1},{\"var\":\"f37\",\"coef\":-1},{\"var\":\"f38\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_hub4\",\"terms\":[{\"var\":\"f04\",\"coef\":1},{\"var\":\"f14\",\"coef\":1},{\"var\":\"f24\",\"coef\":1},{\"var\":\"f34\",\"coef\":1},{\"var\":\"f54\",\"coef\":1},{\"var\":\"f64\",\"coef\":1},{\"var\":\"f74\",\"coef\":1},{\"var\":\"f41\",\"coef\":-1},{\"var\":\"f43\",\"coef\":-1},{\"var\":\"f45\",\"coef\":-1},{\"var\":\"f46\",\"coef\":-1},{\"var\":\"f48\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_hub5\",\"terms\":[{\"var\":\"f05\",\"coef\":1},{\"var\":\"f15\",\"coef\":1},{\"var\":\"f25\",\"coef\":1},{\"var\":\"f35\",\"coef\":1},{\"var\":\"f45\",\"coef\":1},{\"var\":\"f65\",\"coef\":1},{\"var\":\"f75\",\"coef\":1},{\"var\":\"f51\",\"coef\":-1},{\"var\":\"f52\",\"coef\":-1},{\"var\":\"f53\",\"coef\":-1},{\"var\":\"f54\",\"coef\":-1},{\"var\":\"f56\",\"coef\":-1},{\"var\":\"f57\",\"coef\":-1},{\"var\":\"f58\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_hub6\",\"terms\":[{\"var\":\"f06\",\"coef\":1},{\"var\":\"f16\",\"coef\":1},{\"var\":\"f26\",\"coef\":1},{\"var\":\"f36\",\"coef\":1},{\"var\":\"f46\",\"coef\":1},{\"var\":\"f56\",\"coef\":1},{\"var\":\"f76\",\"coef\":1},{\"var\":\"f61\",\"coef\":-1},{\"var\":\"f62\",\"coef\":-1},{\"var\":\"f63\",\"coef\":-1},{\"var\":\"f64\",\"coef\":-1},{\"var\":\"f65\",\"coef\":-1},{\"var\":\"f67\",\"coef\":-1},{\"var\":\"f68\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_hub7\",\"terms\":[{\"var\":\"f07\",\"coef\":1},{\"var\":\"f17\",\"coef\":1},{\"var\":\"f27\",\"coef\":1},{\"var\":\"f37\",\"coef\":1},{\"var\":\"f57\",\"coef\":1},{\"var\":\"f67\",\"coef\":1},{\"var\":\"f71\",\"coef\":-1},{\"var\":\"f72\",\"coef\":-1},{\"var\":\"f73\",\"coef\":-1},{\"var\":\"f74\",\"coef\":-1},{\"var\":\"f75\",\"coef\":-1},{\"var\":\"f76\",\"coef\":-1},{\"var\":\"f78\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0}]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "inference_geo": "global",
+   "input_tokens": 2702,
+   "output_tokens": 3387,
+   "output_tokens_details": {
+    "thinking_tokens": 1054
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "info": {
+  "request_sha256": "1903b458d7b98bbc2cbf8be0946a049c82b300674a47c295cbf37805b9fee95c",
+  "tries": 1,
+  "latency_s": 21.650818333029747,
+  "retry_s": 0.0,
+  "cached": false,
+  "error": null
+ },
+ "sample": 1
+}

@@ -1,0 +1,234 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 16000,
+  "system": "You are an operations research analyst. Turn the user's word problem into a linear or mixed-integer program.\n\n- Declare one variable per decision, named after what it counts or measures.\n- Make a variable integer if it counts whole things (vehicles, trips, people, products, servings). Keep it continuous for divisible quantities (kilograms, acres, hours, money).\n- Variables are >= 0 unless the problem says otherwise.\n- Write every requirement the text states as a constraint, and add none it doesn't state.\n- Use the numbers exactly as given; write percentages as fractions (30% -> 0.3).\n- Every variable must appear with a nonzero coefficient somewhere.",
+  "messages": [
+   {
+    "role": "user",
+    "content": "A factory produces three types of products: I, II, and III. Each product requires two processing steps, A and B. The factory has two types of equipment for step A, represented by A1 and A2, and three types of equipment for step B, represented by B1, B2, and B3. Product I can be processed on any type of A equipment and any type of B equipment. Product II can be processed on any type of A equipment, but for step B, it can only be processed on B1 equipment. Product III can only be processed on A2 and B2 equipment. The unit processing time, raw material cost, selling price, equipment available time, and equipment cost at full load for each type of equipment are shown in Table 1-18. Determine the optimal production plan to maximize the profit for the factory.\n\nTable 1-18\n\\begin{tabular}{c|c|c|c|c|c}\n\\hline \\multirow{2}{*}{ Equipment } & \\multicolumn{3}{|c|}{ Product } & \\multirow{2}{*}{ Equipment Available Time } & \\multirow{2}{*}{\\begin{tabular}{c} \nEquipment Cost at \\\\\nFull Load (CNY)\n\\end{tabular}} \\\\\n\\cline { 2 - 4 } & I & II & III & 6000 & 300 \\\\\n$A_1$ & 5 & 10 & & 10000 & 321 \\\\\n$A_2$ & 7 & 9 & 12 & 4000 & 250 \\\\\n$B_1$ & 6 & 8 & & 7000 & 783 \\\\\n$B_2$ & 4 & & 11 & 4000 & 200 \\\\\n$B_3$ & 7 & & & & \\\\\n\\hline Raw Material Cost (CNY / unit) & 0.25 & 0.35 & 0.50 & & \\\\\nUnit Price (CNY / unit) & 1.25 & 2.00 & 2.80 & & \\\\\n\\hline\n\\end{tabular}"
+   }
+  ],
+  "thinking": {
+   "type": "adaptive",
+   "display": "omitted"
+  },
+  "output_config": {
+   "effort": "medium",
+   "format": {
+    "type": "json_schema",
+    "schema": {
+     "$defs": {
+      "Constraint": {
+       "type": "object",
+       "title": "Constraint",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "A short label, e.g. 'budget'",
+         "title": "Name"
+        },
+        "terms": {
+         "type": "array",
+         "description": "The left-hand side",
+         "title": "Terms",
+         "items": {
+          "$ref": "#/$defs/Term"
+         }
+        },
+        "sense": {
+         "type": "string",
+         "enum": [
+          "<=",
+          ">=",
+          "=="
+         ],
+         "title": "Sense"
+        },
+        "rhs": {
+         "type": "number",
+         "description": "The right-hand side constant",
+         "title": "Rhs"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "terms",
+        "sense",
+        "rhs"
+       ]
+      },
+      "Objective": {
+       "type": "object",
+       "title": "Objective",
+       "properties": {
+        "sense": {
+         "type": "string",
+         "enum": [
+          "min",
+          "max"
+         ],
+         "title": "Sense"
+        },
+        "terms": {
+         "type": "array",
+         "description": "The linear expression to optimize",
+         "title": "Terms",
+         "items": {
+          "$ref": "#/$defs/Term"
+         }
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "sense",
+        "terms"
+       ]
+      },
+      "Term": {
+       "type": "object",
+       "title": "Term",
+       "properties": {
+        "var": {
+         "type": "string",
+         "description": "The name of a declared variable",
+         "title": "Var"
+        },
+        "coef": {
+         "type": "number",
+         "title": "Coef"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "var",
+        "coef"
+       ]
+      },
+      "Variable": {
+       "type": "object",
+       "title": "Variable",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "What the variable counts or measures, e.g. 'trucks'",
+         "title": "Name"
+        },
+        "lower": {
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Lower bound, or null for none\n\n{default: 0.0}",
+         "title": "Lower"
+        },
+        "upper": {
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "description": "Upper bound, or null for none\n\n{default: None}",
+         "title": "Upper"
+        },
+        "integer": {
+         "type": "boolean",
+         "description": "True if it counts whole things\n\n{default: False}",
+         "title": "Integer"
+        }
+       },
+       "additionalProperties": false,
+       "required": [
+        "name"
+       ]
+      }
+     },
+     "type": "object",
+     "title": "LPModel",
+     "properties": {
+      "variables": {
+       "type": "array",
+       "title": "Variables",
+       "items": {
+        "$ref": "#/$defs/Variable"
+       }
+      },
+      "objective": {
+       "$ref": "#/$defs/Objective"
+      },
+      "constraints": {
+       "type": "array",
+       "title": "Constraints",
+       "items": {
+        "$ref": "#/$defs/Constraint"
+       }
+      }
+     },
+     "additionalProperties": false,
+     "required": [
+      "variables",
+      "objective",
+      "constraints"
+     ]
+    }
+   }
+  }
+ },
+ "response": {
+  "id": "msg_011ChM43dZykihCZP7gZFBBP",
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS5xIKEAgUGAI4AUIIdGhpbmtpbmcSDMLW8Ffk1kRAu1q0QhoMxR5fBCjUeLgQsHw2IjB3SB27rVoo7HhKyf6uAp0ia3tINQqqHNXxDv8Hz2UmSMDJi+l+3gLDBMElF1TedTwqhBKEsLB4NjdrDYj/0WEkY4AzN7ZSak2RN+8CjDytIevyYcuSpIaavXIQZcnCHBHKT8CFZTZqEx73dJ6NqOzQkEf1KkcBzGNVmZGVe5/dkzN6MzXNuWg5KAOyUQMX+zbWzXavia57ie8CKBcck6JjnFSxwi9PJRFScB5TsTt5gT/oS/1NKoA7XomOiJskxL5rpuhdcMviKWbemr7zb0sihgpjhe6maKL3rnb0ax/U5V52XHfsyAva7SV7c3eqEcqDyr517fcnKkuOsP/oLNCs7mttP+r80BFZAS3Tsu8uhLnOtFQhUt7FzJD3n/Vu2JiuVeGuf7gYraadFjnM1vivFaP8tC+DKuW37WqHpW4kpElAG63Rp13IvfLmgeQlXD9x4oHxMb24Az5L9yic/k++tJxyOK3DN//K2UMt3U+sM0Wcvk/u9okpp/grs4uVAC6XsYWRpdRfuYQWFQNmUmjw/GuPLljo9duBOfGMLr458vF11toWxuDltOP7uO/NAjff+X9SoXGafe6oRdovVMsTVn2k0LJ4DDS3hvbeZuU2cU8+V5cTgO7rH4l7qq/vH6oR4roXN4CHDMVlQo+iPQDg0intAEgUJxV8Ojkcwjqxo5RndWNYKCSPTMsS7vrU6lllxkxjAw5Tg40+yJlnMfQmg4ErzBrNaJdim3CtIDIEVaF8bnAn76ZuD+QXReTOlkyexqnE4zWHDUUke7r4beKE0RBeH33n9XtAADcZabCMKlg7zVQ8aPvZ1YCzNag7+OP5Ch1Jd6SdgReJ0GFZNw4ICRS1hDKiu39bgSm3mjiMG99PlL3n6Aq5+et620VDC6A3E1SyPHdEoLm8TGU6uSWWZ60dmD7Ygc8f+P/DnU3C2qu39i/044ngToiYm+l4atGacfiNUhaXsaZd4YSst/vGkq05mjQeW0mFU5xqSM5jJ9H7GODpZWZevlEYzX6g/fIOtWfz6yKFTK8gb2aXHQjcfK03fwhi4+kU1P4c++fuKoMviRLDYkrwJiRxa/KxqYl9/48qOXV45jIwYhFDbepkYFndLIQWJjxjNjDiphJ4ECDtbvn0ssEtlE7WJ7E09kbYAkdScBlXGsRIvQBojmFVv94ufL6NGbyZAJGIMFzViWMIiHV2QBmrIzLY8wdwz9bGui9Doznjaqxi5e0cHQ28yE86LNfAWVX+6yVC9k3Cu3iPhJiXpBRegtkgHdL1qhT7VnZbwg4YjMNvz6BHKbmYUZf5nbcZLMRZKmRjSRz7i6aoNfjj+1LEfbnRqDONEFOrcwEelxLktH+oWw7XydnuXZUal0P5nRZsTQcgnVnfdro5/fB9k+6YeWqi/gIjJPDvRKSe2tdvL2yswPehmvaszRViwB0SreYm83iORkEMy/+KbuXVL4l6TegtTKeSe0dZq/OqiVIek/rMpEsdF4NB63zqJ/wtANsG5OtwU2r7JoFRSX923DYlkXKPWV1qIhcm8TqvQQR2M5mG7Qcg/Kr9TbsULGDZHtVqHdL6/cUjSczZq2WwBGMG1BXjZIunHhJij7XRgpRWCv4Xp/CUdws5405gQeBymeNOE7MBQAqNXjCSxNdNcKyqUAMGyORrEqBlJpzRS7gaNn71tKgGhL0rVyLvxUAr2OFPNO+Ao67KaP8cNfYoCHJORH1+aT99CGGcmyd6HsmU5DW/3uJbYnuyT0nK0mhOAVE9csa1F5tCqNXaw/cbft3mfCILmBAzN8iJ9rfFMmO9YGoUgKDagAnnKCxRI19UdBThEqSUiSnSfVu9EuXR1fpTFeqGCRaY2mPt81Us25of8zI+dAb6o2+nsR8ADlfz1eAhSTjhYVBADbsEkWm1N3iHlHYQA6B+j3pWmiItfL7i2yJr6NaDZOugyKrVy5MBckUSuHpCprxYLJHVZGimdHDnPs9kdu24/x/GCZFcTymrpaiFSkpVdgHqj+YGV720V8Z7vQueC3DUiTXun+unst5oB0rbk0FRm2bMDFeWp+x5zdbcfK9z1TbQGVSuUtlns3MdVDdRL6lVTtsw8GMdmDexDBUWaXAAxIhjtzdddMD2VEb61AQ7MbaJFVOatPDM8o28CIoVQfQdLd+/l8Lbp7Zg0hz5AOxtDlD/bb0J/2sALnA/ZCije+nKSYjGhqNCdfJJI7q6gRzAG4205Hl2/wI88pyNUoiK82c2KUd71fL4IkHFAHnJrENVUnVGzPqtoAf3v0ZvMEQ08uRpiL6Q8tGWvNbLnX4JorKV/V/mJIvGlJ0a0ddQ9awIJAgqQY74RSO7mbhQLDu9bu+A+IlKE+8+9FfTVOVrNc7194q+u6ah0M8xaxNexoRuk2UVdHWLD+S7hLYn40n0XbgmRQgu1YEPf9yrmDXHwgH1FM530zUEFdU3sEj4J279tkK+KUnTMuRVxJ61fEE+4j9q5VK0fPHx/5I5XHXntEaBaso05DQ7uIfm7JfKfRvmL2CJhk6HbA56YRpZDKbY1r8Sh3NN/IX0PCl/FtFGBPEyomtRjRig3KU8kCSJpYlmMfSzRigJkm/Xk8Opz20wDEJOPzGqjGEMHOcQQ/A2X26TCJpw+qv4otqY3N4pHJlMpfD5nGo45/HGNoAQMNdiGeQ91TNIo/YSL8rivg+zpBTpltthkcuezWrPM07l7IH7ilZ/2ZEz8cmgw4Se5eHy1Uqo/1b+AUGimm36BWBDJ6xxeP9ilrrkL7nSFCe/IbVU43JHV4Bo/J9OLueBNeF36R3eoau0gp17ZbooyutlsAJMjynUdeyDQ9oVclhdto63qqi2dlSqN5a+jKPCh/G/6JTg5uXOuc4bjcqOBKANDN6e9izAomDR29nnf33dXQyNBlX1wQ29ljVIoC9Qa7geejVfmInDw1zFSEcxzbMc0qj8fNbIHmyX4VAJzsQnC1oOz25GXM2i1hxwIyVAfDObZgIrlHTz6RM6LacwEvd9MAQtnBgXm+EAHf1V2Vwc1ElI9gZzuZigg3YSCNI/nnQ+y8855YE3rUVDLA7y00/kCVTCHlkjE7wuTwurAATGjL1Cwm+CNBd4C7gbG+E8UX2ouK/yiMRrEUe6p0TufTdSB8fHy927F8soGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "citations": null,
+    "text": "{\"variables\":[{\"name\":\"x1A1\",\"integer\":true},{\"name\":\"x1A2\",\"integer\":true},{\"name\":\"x1B1\",\"integer\":true},{\"name\":\"x1B2\",\"integer\":true},{\"name\":\"x1B3\",\"integer\":true},{\"name\":\"x2A1\",\"integer\":true},{\"name\":\"x2A2\",\"integer\":true},{\"name\":\"x2B1\",\"integer\":true},{\"name\":\"x3A2\",\"integer\":true},{\"name\":\"x3B2\",\"integer\":true}],\"objective\":{\"sense\":\"max\",\"terms\":[{\"var\":\"x1A1\",\"coef\":0.75},{\"var\":\"x1A2\",\"coef\":0.7753},{\"var\":\"x1B1\",\"coef\":-0.375},{\"var\":\"x1B2\",\"coef\":-0.447429},{\"var\":\"x1B3\",\"coef\":-0.35},{\"var\":\"x2A1\",\"coef\":1.15},{\"var\":\"x2A2\",\"coef\":1.3611},{\"var\":\"x2B1\",\"coef\":-0.5},{\"var\":\"x3A2\",\"coef\":1.9148},{\"var\":\"x3B2\",\"coef\":-1.230429}]},\"constraints\":[{\"name\":\"A1_time\",\"terms\":[{\"var\":\"x1A1\",\"coef\":5},{\"var\":\"x2A1\",\"coef\":10}],\"sense\":\"<=\",\"rhs\":6000},{\"name\":\"A2_time\",\"terms\":[{\"var\":\"x1A2\",\"coef\":7},{\"var\":\"x2A2\",\"coef\":9},{\"var\":\"x3A2\",\"coef\":12}],\"sense\":\"<=\",\"rhs\":10000},{\"name\":\"B1_time\",\"terms\":[{\"var\":\"x1B1\",\"coef\":6},{\"var\":\"x2B1\",\"coef\":8}],\"sense\":\"<=\",\"rhs\":4000},{\"name\":\"B2_time\",\"terms\":[{\"var\":\"x1B2\",\"coef\":4},{\"var\":\"x3B2\",\"coef\":11}],\"sense\":\"<=\",\"rhs\":7000},{\"name\":\"B3_time\",\"terms\":[{\"var\":\"x1B3\",\"coef\":7}],\"sense\":\"<=\",\"rhs\":4000},{\"name\":\"balance_I\",\"terms\":[{\"var\":\"x1A1\",\"coef\":1},{\"var\":\"x1A2\",\"coef\":1},{\"var\":\"x1B1\",\"coef\":-1},{\"var\":\"x1B2\",\"coef\":-1},{\"var\":\"x1B3\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_II\",\"terms\":[{\"var\":\"x2A1\",\"coef\":1},{\"var\":\"x2A2\",\"coef\":1},{\"var\":\"x2B1\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0},{\"name\":\"balance_III\",\"terms\":[{\"var\":\"x3A2\",\"coef\":1},{\"var\":\"x3B2\",\"coef\":-1}],\"sense\":\"==\",\"rhs\":0}]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "model": "claude-sonnet-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "inference_geo": "global",
+   "input_tokens": 2182,
+   "output_tokens": 1916,
+   "output_tokens_details": {
+    "thinking_tokens": 1012
+   },
+   "server_tool_use": null,
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ },
+ "info": {
+  "request_sha256": "860ccb679694aabdfbdc4a6b0c39a60c8b7bb6c342ec9ab701f448ba1626e246",
+  "tries": 1,
+  "latency_s": 11.625812084064819,
+  "retry_s": 0.0,
+  "cached": false,
+  "error": null
+ },
+ "sample": 2
+}
