@@ -1,18 +1,20 @@
 """Pre-registration section 7: every number in the README comes from a generated results
 file, at the precision the README shows it: results/eval.json (milestone 6),
 results/followup.json (the follow-up, its pre-registration's section 7),
-results/resampling.json (the resampling study, its pre-registration's section 7) or
-results/second_model.json (the second-model study, its pre-registration's section 7). The
-whole README is checked against all four, without its fenced code blocks (commands and the
-diagram), and each results section against its own file. So is the full M6 write-up,
-docs/EVALUATION.md (the README's Evaluation section until the README was rewritten on
+results/resampling.json (the resampling study, its pre-registration's section 7),
+results/second_model.json (the second-model study, its pre-registration's section 7) or
+results/second_model_samples.json (the second-model samples study, its pre-registration's
+section 7). The whole README is checked against all five, without its fenced code blocks
+(commands and the diagram), and each results section against its own file. So is the full
+M6 write-up, docs/EVALUATION.md (the README's Evaluation section until the README was rewritten on
 2026-11-15), every number in
 the "The rows" sections of Amendments 4 and 5 (docs/amendments/amendment-4.md,
 amendment-5.md), whose rows scripts/amendment4.py and amendment5.py generate into eval.json,
 docs/followup/RESULTS.md (scripts/followup_results.py), docs/resampling/RESULTS.md
 (scripts/resampling_results.py) and docs/second_model/RESULTS.md
 (scripts/second_model_results.py; its one post hoc sentence's numbers come from
-docs/second_model/no_answer.json, which that script counts from the run's records), and the
+docs/second_model/no_answer.json, which that script counts from the run's records),
+docs/second_model/SAMPLES_RESULTS.md (scripts/second_model_samples_results.py), and the
 IE 2310 summary
 (docs/ie2310/summary.md) against both. Three README bullets are exploratory, not results
 (EXPLORATORY): the disagreement detector's line and the explanation checker's (owner's
@@ -34,9 +36,9 @@ How a number in the README is read:
 - `$0.150` and `3.8` must equal some value rounded to the shown decimals, and `2.3e-6` some
   value at the shown significant digits.
 - A whole number such as `264` must equal some whole value exactly.
-- second_model.json stores each paired difference ("difference", "difference_ci95") as a
-  share, and the README gives it in percentage points, so each of those counts times 100 too:
-  `-5.8 pp` is a difference of -0.058.
+- second_model.json and second_model_samples.json store each paired difference
+  ("difference", "difference_ci95") as a share, and the README gives it in percentage points,
+  so each of those counts times 100 too: `-5.8 pp` is a difference of -0.058.
 
 Not results, so skipped: model names ("Claude Haiku 5.5"), amendment numbers, percentile
 names ("p95"), link targets, dates, hypothesis names ("H1", "R2", "S1"), the benchmark's name
@@ -72,6 +74,8 @@ SECOND_MODEL = ROOT / "results" / "second_model.json"
 SECOND_MODEL_RESULTS = ROOT / "docs" / "second_model" / "RESULTS.md"
 # One post hoc sentence in RESULTS.md, under stage 2 (owner, 2026-11-23), from the run's records
 SECOND_MODEL_NO_ANSWER = ROOT / "docs" / "second_model" / "no_answer.json"
+SAMPLES = ROOT / "results" / "second_model_samples.json"
+SAMPLES_RESULTS = ROOT / "docs" / "second_model" / "SAMPLES_RESULTS.md"
 # Each exploratory README bullet, by the words it starts with, and the records it comes from
 # (the explanation checker's also gives ADR-0009's headline, 21 → 10, from limits_checker.json:
 # the owner's request, 2026-11-21, which replaced the rule's count from limits_claims.json; the
@@ -97,17 +101,19 @@ IE2310_SUMMARY = ROOT / "docs" / "ie2310" / "summary.md"
 # cite at least, and how many numbers it must have at least (so a check can't pass by
 # finding nothing).
 CHECKED = [
-    (README, None, (EVAL, FOLLOWUP, RESAMPLING, SECOND_MODEL), 0, 60),
+    (README, None, (EVAL, FOLLOWUP, RESAMPLING, SECOND_MODEL, SAMPLES), 0, 60),
     (README, "### NL4Opt", (EVAL,), 0, 25),
     (README, "### Harder problems", (FOLLOWUP,), 0, 30),
     (README, "### Resampling", (RESAMPLING,), 0, 12),
     (README, "### Second model", (SECOND_MODEL,), 0, 30),
+    (README, "### Three samples each", (SAMPLES,), 0, 20),
     (EVALUATION, None, (EVAL,), 2, 40),
     (AMENDMENT_4, "## The rows", (EVAL,), 2, 40),
     (AMENDMENT_5, "## The rows", (EVAL,), 2, 40),
     (FOLLOWUP_RESULTS, None, (FOLLOWUP,), 0, 40),
     (RESAMPLING_RESULTS, None, (RESAMPLING,), 0, 40),
     (SECOND_MODEL_RESULTS, None, (SECOND_MODEL, SECOND_MODEL_NO_ANSWER), 0, 60),
+    (SAMPLES_RESULTS, None, (SAMPLES,), 0, 60),
     (IE2310_SUMMARY, None, (EVAL, FOLLOWUP), 0, 25),
 ]
 
@@ -173,7 +179,7 @@ def section(text: str, heading: str | None) -> str:
     return text[start : min(ends) if ends else len(text)]
 
 
-POINTS = ("difference", "difference_ci95")  # second_model.json's shares, shown in points
+POINTS = ("difference", "difference_ci95")  # second_model*.json's shares, shown in points
 
 
 def leaves(data) -> tuple[list[float], set[str]]:

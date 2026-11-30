@@ -25,7 +25,8 @@ point is a trustworthy evaluation, not a demo.
   (`scripts/resampling_results.py`; the same test), or, in its "Second model" results
   subsection and the "One model" limitation, from `results/second_model.json` (the frozen
   analysis's report; the same test, which reads its paired differences, stored as shares, in
-  points too). The exceptions, the owner's (2026-11-19): the Limitations bullets labeled "Exploratory"
+  points too), or, in its "Three samples each" results subsection and that limitation, from
+  `results/second_model_samples.json` (the samples study's frozen report; the same test). The exceptions, the owner's (2026-11-19): the Limitations bullets labeled "Exploratory"
   (the disagreement detector, the explanation checker), each checked against its own record
   in `docs/analysis/` (`tests/test_readme_numbers.py`, `EXPLORATORY`; the explanation
   checker's also against `limits_checker.json`, for ADR-0009's headline 21 → 10 and 22 → 11,
@@ -60,10 +61,12 @@ the owner on 2026-11-22, analyzed the same day): S1 is inconclusive
 (`results/second_model.json`, `docs/second_model/RESULTS.md`, one deviation that changes no
 number in its report in `docs/second_model/DEVIATIONS.md`, where a second, the README's Sonnet
 p90, is recorded as removed on 2026-11-23); the README's first screen doesn't
-mention it yet, which is the owner's call (`docs/HANDOFF.md`, open item 22). Its follow-up,
-the second-model samples study (Sonnet's samples 1 and 2), is pre-registered and frozen
-(2026-11-23, tag `second-model-samples-freeze`) and waits for the owner's paid run (open item
-23).** The resampling
+mention either second-model study in its three headline bullets, which is the owner's call
+(`docs/HANDOFF.md`, open item 22; the paragraph under them says five studies since
+2026-11-29). Its follow-up, the second-model samples study (Sonnet's samples 1 and 2, run by
+the owner on 2026-11-23, analyzed 2026-11-29), is done too: S2 is not supported
+(`results/second_model_samples.json`, `docs/second_model/SAMPLES_RESULTS.md`, one deviation
+that changes no number in `docs/second_model/SAMPLES_DEVIATIONS.md`).** The resampling
 study is done too (run by the owner on 2026-11-19, analyzed on 2026-11-20): R1 is supported
 (`results/resampling.json`, `docs/resampling/RESULTS.md`). ADR-0009 (2026-11-20): for an integer program the explainer
 also gets the solver's own test of what limits the answer (`src/opt_agent/limits.py`); the owner
@@ -127,16 +130,19 @@ things stand, every open item and the environment are in `docs/HANDOFF.md`. **St
    day: `results/second_model.json` (written by the frozen analysis, committed with the run in
    `a78a2af`), written up in `docs/second_model/RESULTS.md` (`scripts/second_model_results.py`
    renders it from the JSON) and `docs/second_model/DEVIATIONS.md`.
-11. [ ] **The second-model samples study** (2026-11-23, the owner's design): Claude Sonnet 5.5
+11. [x] **The second-model samples study** (2026-11-23, the owner's design): Claude Sonnet 5.5
    single-shot samples 1 and 2 on the same 121 problems, sent as Haiku's samples 1 and 2 were,
    so each model has three samples; S2, the follow-up's sign-flip test on per-problem scores,
    two-sided, no Holm. `docs/second_model/SAMPLES_PREREGISTRATION.md`, runner
    `src/opt_agent/second_model_samples.py`, analysis
    `src/opt_agent/second_model_samples_report.py`, gate
    `src/opt_agent/second_model_samples_freeze.py`, frozen in
-   `docs/second_model/SAMPLES_FREEZE.json` at tag `second-model-samples-freeze`. **Not run:
-   the paid run is the owner's** (hard cap $7.00), into `runs/second-model-samples`; its frozen
-   analysis then writes `results/second_model_samples.json` (`docs/HANDOFF.md`, open item 23).
+   `docs/second_model/SAMPLES_FREEZE.json` at tag `second-model-samples-freeze`. Run by the
+   owner on 2026-11-23 (`runs/second-model-samples`, complete; committed with its report in
+   `812b92c` on 2026-11-29) and analyzed 2026-11-29: `results/second_model_samples.json`
+   (written by the frozen analysis), written up in `docs/second_model/SAMPLES_RESULTS.md`
+   (`scripts/second_model_samples_results.py` renders it from the JSON) and
+   `docs/second_model/SAMPLES_DEVIATIONS.md`.
 
 **Standing rules from the history** (the reasons are in `docs/HISTORY.md`):
 - **The resampling study is done and frozen at `resampling-freeze`.** Never edit
@@ -153,20 +159,16 @@ things stand, every open item and the environment are in `docs/HANDOFF.md`. **St
   study as first registered and must keep verifying
   (`second_model_freeze.original_tag_problems`). A new run on these problems (more Sonnet
   samples, say) is a new pre-registration, frozen and tagged before any call.
-- **The second-model samples study is frozen at `second-model-samples-freeze`** (2026-11-23;
-  the owner asked Claude to write its freeze and create the tag). Never edit
-  `docs/second_model/SAMPLES_PREREGISTRATION.md` or `SAMPLES_FREEZE.json`, and never move or
-  delete the tag. **Until the owner's run is committed, change nothing its freeze fingerprints**
-  (anything under `src/opt_agent/`, the lock, the pre-registration, `data/followup/split.json`,
-  `runs/followup-test/results.jsonl`, `runs/second-model/results.jsonl`): its gate refuses to
-  start the run unless the inputs at HEAD are the approved ones. Its run
-  (`runs/second-model-samples`) and `results/second_model_samples.json` are the owner's to make
-  and commit, and frozen once committed.
+- **The second-model samples study is done and frozen at `second-model-samples-freeze`**
+  (2026-11-23; the owner asked Claude to write its freeze and create the tag). Never edit
+  `docs/second_model/SAMPLES_PREREGISTRATION.md`, `SAMPLES_FREEZE.json`, the run
+  (`runs/second-model-samples`) or `results/second_model_samples.json`, and never move or
+  delete the tag; `scripts/reproduce.py` rebuilds the report from it. Its first approval
+  (`5c87eb4`) was superseded before any push or tag; only the tagged one counts.
 - `python -m opt_agent.freeze approve` and `python -m opt_agent.followup_freeze approve` are
   **the owner's steps only**, never Claude's. Never edit `docs/FREEZE.json` or
   `docs/followup/FREEZE.json`, and never rewrite git history (it would break the freeze tags).
-- The four studies are done and frozen at their tags, and a fifth (the samples study) is
-  frozen and waiting for its run. Any change under `src/opt_agent/` or
+- The five studies are done and frozen at their tags. Any change under `src/opt_agent/` or
   to the lock makes each study's `check()` refuse at HEAD, as it should (it gates a new test
   run); `python -m opt_agent.freeze`, `followup_freeze`, `resampling_freeze`,
   `second_model_freeze` and `second_model_samples_freeze` say so and report whether the tag
@@ -284,12 +286,14 @@ things stand, every open item and the environment are in `docs/HANDOFF.md`. **St
   cap $0.15, paid $0.0136 (owner's terminal, 2026-11-21; `logs/spend/demo-examples.jsonl`).
   The second-model study's run (its Amendment 1): hard caps $11.00 for stage 1 and $13.50 for
   both stages, expected about $9.32; paid $5.7177 ($2.4154 and $3.3023; owner's terminal,
-  2026-11-22; `runs/second-model/spend.jsonl`). The second-model samples study's run (not run
-  yet, the owner's): hard cap $7.00 with a checkpoint after its first 10 problems, expected
-  about $4.83 (`runs/second-model-samples/spend.jsonl`).
-  Spent so far: $11.19 of the $20 credit (2026-11-22; the ledger is in `docs/HANDOFF.md`). The
-  owner reported about $8.80 left, expiring soon; the run hit no monthly limit, so ask the
-  owner what the limit is before relying on $10.
+  2026-11-22; `runs/second-model/spend.jsonl`). The second-model samples study's run: hard cap
+  $7.00 with a checkpoint after its first 10 problems, expected about $4.83; paid $5.0263
+  ($2.4499 and $2.5765 for samples 1 and 2; owner's terminal, 2026-11-23;
+  `runs/second-model-samples/spend.jsonl`).
+  Spent so far: $16.21 of the $20 credit (2026-11-29; the ledger is in `docs/HANDOFF.md`), so
+  about $3.77 left, expiring soon; no run hit a monthly limit, so ask the owner what the limit
+  is before relying on $10. The owner asked for no further paid runs to be proposed
+  (2026-11-29).
 - `pricing.PRICES` came from the pricing page on `PRICES_CHECKED`; re-check it before a
   paid run. An unlisted model raises instead of being guessed.
 - Budget stops, spend-limit errors (`api.SpendLimitReached`: a 429 with
@@ -351,6 +355,7 @@ python scripts/second_model_power.py           # docs/second_model/power.md (exa
 python -m opt_agent.second_model_samples_freeze   # the samples study: may its run start here?
 python -m opt_agent.second_model_samples --plan   # its calls left and worst case, no calls (the paid run is the owner's)
 python -m opt_agent.second_model_samples_report   # results/second_model_samples.json (at the tag; reproduce.py rebuilds it there)
+python scripts/second_model_samples_results.py    # docs/second_model/SAMPLES_RESULTS.md, rendered from results/second_model_samples.json
 python -m opt_agent.report runs/NAME     # score a run; writes runs/NAME/report.json
 python -m opt_agent.report runs/P --original runs/NAME   # a perturbed run, paired
 python -m opt_agent.blind_grading runs/NAME [--size N]   # review/blind_grading/NAME/, first

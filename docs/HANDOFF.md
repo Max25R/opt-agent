@@ -1,4 +1,4 @@
-# Handoff (2026-11-23)
+# Handoff (2026-11-29)
 
 Read CLAUDE.md first (rules, budget, gotchas), then this file: where things stand, every
 open item, and the environment. A new session needs nothing else; the full record of
@@ -32,15 +32,18 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
      one deviation that changes no number in the report (`docs/second_model/DEVIATIONS.md`; a
      second, Sonnet's p90 in the README's cost table, was removed on 2026-11-23). The
      README has a Results subsection, two rows in the cost table and an updated "One model"
-     limitation, all checked by tests; its first screen is unchanged and the owner's call (open
-     item 22).
-   - **The second-model samples study is frozen and waits for the owner's paid run**
-     (2026-11-23; open item 23): Claude Sonnet 5.5's single-shot samples 1 and 2 on the same
-     121 problems, so each model has three, compared by the follow-up's sign-flip test (S2).
-     Pre-registration `docs/second_model/SAMPLES_PREREGISTRATION.md`, freeze
-     `docs/second_model/SAMPLES_FREEZE.json`, tag `second-model-samples-freeze`; hard cap
-     $7.00. **Change nothing its freeze fingerprints until the run is committed** (CLAUDE.md's
-     standing rule): the run starts only where the inputs are the approved ones.
+     limitation, all checked by tests.
+   - **The second-model samples study is done; S2 is not supported** (run by the owner on
+     2026-11-23, 242 calls, $5.0263; committed with its report on 2026-11-29 in `812b92c` and
+     analyzed the same day; open item 23): Claude Sonnet 5.5's single-shot samples 1 and 2 on
+     the same 121 problems, so each model has three, compared by the follow-up's sign-flip test.
+     The numbers are in `results/second_model_samples.json` (the frozen analysis's report, which
+     `scripts/reproduce.py` rebuilds byte for byte from `second-model-samples-freeze`); the
+     write-up is `docs/second_model/SAMPLES_RESULTS.md` (rendered from it by
+     `scripts/second_model_samples_results.py`), with one deviation that changes no number
+     (`docs/second_model/SAMPLES_DEVIATIONS.md`). The README has a Results subsection and the
+     "One model" limitation covers both comparisons; the first screen's paragraph now says five
+     studies, and its three headline bullets are the owner's call (open item 22).
    - **The demo's disagreement badge** (2026-11-20; "Current state") has a fifth example
      chosen to show its warning ("Freight cars", from the resampling run, its own replies),
      and since the owner's refresh (2026-11-21, $0.0136) every example compares five samples
@@ -53,14 +56,15 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
    and all 9 files match.
 
 ## Current state
-- **Everything is committed and pushed** (`main`, 2026-11-22; tags `m6-freeze`,
+- **Everything is committed and pushed** (`main`, 2026-11-29; tags `m6-freeze`,
   `amendment-3`, `amendment-4`, `amendment-5`, `followup-freeze`, `resampling-freeze`,
   `second-model-freeze`, `second-model-freeze-2`, `second-model-samples-freeze`), and CI's
   jobs (test on 3.12 and 3.13, types,
   reproduce, demo-image, pictures, plugin, static-demo, deploy-pages) pass on the last commit.
   The only API calls since 2026-11-15 are the owner's paid runs: $0.0399 (2026-11-19, open item
   14), the resampling study's $1.4884 (2026-11-19), ADR-0009's $0.0358 (2026-11-20), the demo's
-  refresh, $0.0136 (2026-11-21), and the second-model study's $5.7177 (2026-11-22).
+  refresh, $0.0136 (2026-11-21), the second-model study's $5.7177 (2026-11-22), and the
+  samples study's $5.0263 (2026-11-23).
 - **The resampling study: done, R1 supported** (run 2026-11-19, analyzed 2026-11-20; "Start
   here", step 2). The pre-registration is `docs/RESAMPLING_PREREGISTRATION.md` (approved by
   the owner with three edits), the runner `src/opt_agent/resampling.py`, the analysis
@@ -298,10 +302,11 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
   `runs/resampling/spend.jsonl`, and $0.0358 for ADR-0009's dev regeneration, ledger
   `runs/explain-dev-limits/spend.jsonl`, and $0.0136 for the demo's refresh, ledger
   `logs/spend/demo-examples.jsonl`), and since then $5.7177 for the second-model study's run
-  (2026-11-22, ledger `runs/second-model/spend.jsonl`): $11.19 in all. The owner reported about
-  $8.80 left, expiring soon. This file had said about $4.80 of November's $10 limit was left
-  before that run, and the run hit no limit, so ask the owner what the limit is now before
-  relying on it.
+  (2026-11-22, ledger `runs/second-model/spend.jsonl`), and $5.0263 for the samples study's
+  run (2026-11-23, ledger `runs/second-model-samples/spend.jsonl`): $16.21 in all. The owner
+  reported about $8.80 left before the samples run, so about $3.77 now, expiring soon; neither
+  run hit a monthly limit, so ask the owner what the limit is before relying on it. The owner
+  asked for no further paid runs to be proposed (2026-11-29).
 
 ## Open items
 1. ~~M7 demo~~ and ~~M8's README and reproduce script~~: done 2026-11-15.
@@ -440,11 +445,17 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
    Expected about $9.32. Now that it has run, a change under `src/opt_agent/` makes its
    `check()` refuse at HEAD, as for the other studies; `python -m opt_agent.second_model_freeze`
    still verifies both tags, and `scripts/reproduce.py` rebuilds from `second-model-freeze-2`.
-22. **The README's first screen after the second-model study: the owner's call** (2026-11-22,
-   "I'll decide that after seeing the numbers"). It's unchanged: its paragraph under the
-   headline bullets still says "three studies", and neither the bullets nor the figure mention
-   the second-model study. Everything below it is updated.
-23. **The second-model samples study's paid run: the owner's** (prepared and frozen
+22. **The README's first screen's three headline bullets: the owner's call** (2026-11-22, and
+   again 2026-11-29: "I'll decide those after seeing the numbers"). The paragraph under them
+   was fixed on 2026-11-29, at the owner's request: it said "three studies", and now says five
+   and that, with three samples each, Claude Sonnet 5.5 was right less often than Claude Haiku
+   5.5 (no number; checked by the README test like the rest). The bullets, the figure and the
+   tables on the first screen don't mention either second-model study.
+23. ~~The second-model samples study~~: run (the owner's, 2026-11-23, 242 calls, $5.0263
+   against the $7.00 cap; committed with the frozen analysis's report in `812b92c` on
+   2026-11-29) and analyzed (2026-11-29): S2 is not supported ("Start here"). CI's reproduce
+   job replays all 242 answers and rebuilds `results/second_model_samples.json` byte for byte.
+   What follows is how it was set up (prepared and frozen
    2026-11-23, the owner's design in chat). Claude Sonnet 5.5, single-shot, samples 1 and 2 on
    the second-model study's 121 problems (242 calls), sent as the follow-up sent Haiku's samples
    1 and 2: the same request as sample 0, the cache key salted by the sample, sample 1 then 2 for
@@ -917,3 +928,31 @@ Logged as the owner asked: the simplest reasonable option, where the request did
   moves a run to check it) changed the analysis, so the study was approved again on the fixed
   commit, and the tag is on that second freeze commit. History isn't rewritten: both freeze
   commits are in it, and only the tagged one counts.
+
+## Decisions made without the owner (2026-11-29, the samples study's analysis)
+- **The write-up mirrors the second-model study's:** `docs/second_model/SAMPLES_RESULTS.md` is
+  rendered from `results/second_model_samples.json` by `scripts/second_model_samples_results.py`
+  (which reuses `scripts/second_model_results.py`'s formatting, so both show numbers alike),
+  and `docs/second_model/SAMPLES_DEVIATIONS.md` is written by hand from the run's records, with
+  the command that counts what the report doesn't. Tests: the rendering is current, and the
+  committed verdict, p-value, interval and majority counts follow from the report's own
+  per-problem scores (`tests/test_second_model_samples_results.py`); every number in the
+  write-up and in the README's new subsection is checked against the JSON
+  (`tests/test_readme_numbers.py`).
+- **One deviation, found by reading the pre-registration against the report:** section 3's
+  declared difference 3 says output tokens are reported for each model, and the frozen
+  analysis reports them only for Sonnet's new samples (as that sentence's parenthesis scopes
+  it). The other samples' counts are in the deviations file, from the run records; no number
+  in the report changes. Nothing else ran differently: the run was one pass at the tag, the
+  same evening as the freeze, every stored request byte for byte the frozen one, in the planned
+  order, with no error, retry or resume.
+- **The README:** a "Three samples each" Results subsection, checked against the new results
+  file; the "One model" limitation now gives both comparisons; the Results intro, the
+  reproduce section's tag list and "More detail" name the fifth study. On the first screen only
+  the paragraph under the bullets changed (the owner's request): "five studies", and the
+  larger-model question with its plain answer, no number. The bullets, the figure, the
+  accuracy table and the cost table are unchanged.
+- **The per-problem mean score on a 0 to 3 scale** (the owner's reply format) isn't in the
+  report, which stores each model's mean score as a share of its answers; the reply gave it as
+  the report's share times 3, and the write-up and README keep the share, which the tests can
+  check.

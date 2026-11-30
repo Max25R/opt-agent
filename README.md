@@ -26,10 +26,12 @@ key; a static copy of the examples page, solved by CI from Claude's committed re
   with a false claim went 21 → 10 of 73 by blind labels (Claude's, an LLM's, not a person's;
   22 → 11 of all 88; development problems only: [details](docs/analysis/limits_claims.md)).
 
-Most of the project is the evaluation: three studies, each pre-registered and frozen before
+Most of the project is the evaluation: five studies, each pre-registered and frozen before
 its test run, asking whether a solver in the loop helps at all, how often a wrong answer gets
-through every check, and whether disagreement between samples can flag one (it can:
-[below](#resampling-the-disagreement-flag-confirmed)).
+through every check, whether disagreement between samples can flag one (it can:
+[below](#resampling-the-disagreement-flag-confirmed)), and whether a larger model does better
+(on these problems it didn't: with three samples each, Claude Sonnet 5.5 was right less often
+than Claude Haiku 5.5, [below](#three-samples-each-claude-haiku-55-ahead-s2-not-supported)).
 
 | accuracy (Claude Haiku 5.5) | no-solver baseline | single-shot | self-correction | checklist revision |
 |---|---|---|---|---|
@@ -68,11 +70,12 @@ cache.*
 
 ## Results
 
-The first three studies used Claude Haiku 5.5; the fourth compares it with Claude Sonnet 5.5.
-Every number in this README comes from [`results/eval.json`](results/eval.json),
+The first three studies used Claude Haiku 5.5; the fourth and fifth compare it with
+Claude Sonnet 5.5. Every number in this README comes from [`results/eval.json`](results/eval.json),
 [`results/followup.json`](results/followup.json),
-[`results/resampling.json`](results/resampling.json) or
-[`results/second_model.json`](results/second_model.json) (the cost and latency table:
+[`results/resampling.json`](results/resampling.json),
+[`results/second_model.json`](results/second_model.json) or
+[`results/second_model_samples.json`](results/second_model_samples.json) (the cost and latency table:
 [`results/headline.json`](results/headline.json), computed from the runs' logs; each bullet
 marked exploratory: its own record in [`docs/analysis/`](docs/analysis/)), and a test checks
 it. A *silent* failure is a wrong answer that passed every check; a *loud*
@@ -171,6 +174,30 @@ the run; against Haiku's samples 1 and 2 instead (sensitivity rows, no claim), i
 Full write-up, with its one remaining deviation (it changes no number in the report):
 [`docs/second_model/RESULTS.md`](docs/second_model/RESULTS.md).
 
+### Three samples each: Claude Haiku 5.5 ahead, S2 not supported
+
+A fifth pre-registered study
+([pre-registration](docs/second_model/SAMPLES_PREREGISTRATION.md)) gave Claude Sonnet 5.5 two
+more single-shot samples on the same 121 problems, sent exactly as Haiku's samples were, so
+each model had three, and compared them with the follow-up's own test: the paired sign-flip
+test on how many of a problem's three samples are right. **S2, that Sonnet is right more
+often, is not supported: Haiku was right more often, a difference the test detected** (exact
+sign-flip p 0.0039, two-sided). Sonnet's samples were right on 266 of 363 answers (73.3%,
+95% bootstrap interval 65.6–80.4%) and Haiku's on 298 (82.1%, 75.8–87.9%): -8.8 pp (95% CI
+-14.6 to -3.3). Sonnet scored higher on 9 problems, Haiku on 22, and 90 tied. Haiku's
+answers and Sonnet's first sample were known before this run and disclosed in its
+pre-registration; Sonnet's two new samples were right on 91 and 87 of 121 problems, against 88
+for its first.
+
+- **Majority of three** (secondary, no verdict): Sonnet's majority was right on 88 of 121
+  problems and Haiku's on 101; 2 problems only Sonnet's majority got right, and 15 only
+  Haiku's (exact McNemar p 0.0023).
+- **Silent failures:** 89 of Sonnet's 355 verified answers were wrong (25.1%), against 61 of
+  Haiku's 359 (17.0%).
+
+Full write-up, with its one deviation (it changes no number in the report):
+[`docs/second_model/SAMPLES_RESULTS.md`](docs/second_model/SAMPLES_RESULTS.md).
+
 ## Limitations
 
 - **Verification can't see a wrong model.** It checks the solution of Claude's formulation
@@ -207,13 +234,15 @@ Full write-up, with its one remaining deviation (it changes no number in the rep
   21 → 10 of 73 by the explanation checker's own blind labels (22 → 11 of all 88; exploratory,
   dev only, Claude's labels: [details](docs/analysis/limits_claims.md),
   [the ADR's update](docs/adr/0009-what-limits-an-integer-program.md#update-2026-11-21-blind-relabeling)).
-- **One model, but for one comparison.** Every number but the second-model study's is
+- **One model, but for two comparisons.** Every number but the second-model studies' is
   Claude Haiku 5.5's, and H2 rests on the primary test alone (its caveats are under Results).
-  The one comparison with a larger model was inconclusive: Claude Sonnet 5.5, single-shot, was
-  right on fewer of the 121 harder problems than Haiku (88 against 95; exact McNemar p 0.17),
-  with one answer per problem from each model, at the same effort label, on prompts tuned
-  only with Haiku ([Results](#second-model-claude-sonnet-55-inconclusive)). So nothing here
-  shows that a larger model helps this pipeline.
+  Both comparisons with a larger model ran Claude Sonnet 5.5 single-shot on the 121 harder
+  problems, at the same effort label, on prompts tuned only with Haiku. With one answer per
+  problem from each model it was inconclusive (88 against 95 right; exact McNemar p 0.17); with
+  three each, Haiku was right more often (298 against 266 of 363 answers; sign-flip p 0.0039)
+  ([Results](#second-model-claude-sonnet-55-inconclusive),
+  [and](#three-samples-each-claude-haiku-55-ahead-s2-not-supported)). So nothing here shows
+  that a larger model helps this pipeline.
 - **The answer keys aren't perfect, and their errors cut both ways.** On NL4Opt, two LLM
   judges flagged 6 of the 8 shared failures as answer-key errors, not verified by a person
   (exploratory, post hoc). A bug in that key's integrality rule read some countable products
@@ -287,7 +316,8 @@ python scripts/reproduce.py      # no API key; a few minutes
 ```
 
 `reproduce.py` runs each study's frozen code from its git tag (`m6-freeze`,
-`followup-freeze`, `resampling-freeze`, `second-model-freeze-2`), not the current code. It
+`followup-freeze`, `resampling-freeze`, `second-model-freeze-2`,
+`second-model-samples-freeze`), not the current code. It
 replays every committed answer from the run's cached replies, with a client that refuses any
 request, and checks it against the committed results; then it rebuilds the reports and the
 results files and checks them byte for byte.
@@ -361,15 +391,19 @@ anyone can rebuild without a key.
 ## More detail
 
 - [`docs/EVALUATION.md`](docs/EVALUATION.md), [`docs/followup/RESULTS.md`](docs/followup/RESULTS.md),
-  [`docs/resampling/RESULTS.md`](docs/resampling/RESULTS.md) and
-  [`docs/second_model/RESULTS.md`](docs/second_model/RESULTS.md): the four studies in full.
+  [`docs/resampling/RESULTS.md`](docs/resampling/RESULTS.md),
+  [`docs/second_model/RESULTS.md`](docs/second_model/RESULTS.md) and
+  [`docs/second_model/SAMPLES_RESULTS.md`](docs/second_model/SAMPLES_RESULTS.md): the five
+  studies in full.
 - Pre-registrations: [NL4Opt](docs/PREREGISTRATION.md) (amendments in
   [`docs/amendments/`](docs/amendments/)), the [follow-up](docs/FOLLOWUP_PREREGISTRATION.md)
   (deviations in [`docs/followup/DEVIATIONS.md`](docs/followup/DEVIATIONS.md)) and the
   [resampling study](docs/RESAMPLING_PREREGISTRATION.md) (deviations in
   [`docs/resampling/DEVIATIONS.md`](docs/resampling/DEVIATIONS.md)); and the
   [second-model study](docs/SECOND_MODEL_PREREGISTRATION.md), with its Amendment 1
-  (deviations in [`docs/second_model/DEVIATIONS.md`](docs/second_model/DEVIATIONS.md)).
+  (deviations in [`docs/second_model/DEVIATIONS.md`](docs/second_model/DEVIATIONS.md)), and
+  its [three-sample follow-up](docs/second_model/SAMPLES_PREREGISTRATION.md) (deviations in
+  [`docs/second_model/SAMPLES_DEVIATIONS.md`](docs/second_model/SAMPLES_DEVIATIONS.md)).
 - [`docs/DESIGN.md`](docs/DESIGN.md): a ten-minute tour of the code, the solver checks, the
   agent, the NL4Opt answer key, and the project structure.
 - [`docs/adr/`](docs/adr/README.md): why it's built this way: the options weighed and their costs.
