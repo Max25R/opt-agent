@@ -36,13 +36,16 @@ def test_results_md_is_rendered_from_the_committed_json(committed):
 def test_s2s_verdict_follows_section_4(committed):
     """From the report's per-problem scores, in the order the follow-up's contrast reads them
     (sorted by label, which the seeded bootstrap depends on): the exact sign-flip p, the
-    difference and its interval, and the rule's verdict, on a complete run."""
+    difference and its interval, and the rule's verdict, on a complete run. Floats to 1e-12:
+    the report was computed on macOS arm64, and on Linux x86_64 a sign-flip p can differ in its
+    16th digit (scripts/reproduce.py's notes)."""
     s2 = committed["s2"]
     rows = sorted(committed["scores"], key=lambda row: row["problem"])
     diffs = np.array([r["sonnet_right"] - r["haiku_right"] for r in rows], dtype=float)
-    assert s2["p_value"] == stats.sign_flip_exact([int(d) for d in diffs])
-    assert s2["difference"] == pytest.approx(diffs.mean() / 3)
-    assert s2["difference_ci95"] == bootstrap_ci(diffs / 3)
+    assert s2["p_value"] == pytest.approx(stats.sign_flip_exact([int(d) for d in diffs]),
+                                          rel=1e-12)  # fmt: skip
+    assert s2["difference"] == pytest.approx(diffs.mean() / 3, rel=1e-12)
+    assert s2["difference_ci95"] == pytest.approx(bootstrap_ci(diffs / 3), rel=1e-12)
     assert s2["within_pp"] == bound_pp(s2["difference_ci95"])
     assert committed["complete"] and committed["settled"] == committed["calls"] == 242
     assert s2["verdict"] == second_model_samples_report.verdict(s2["difference"],
@@ -61,7 +64,7 @@ def test_the_majority_of_three_follows_the_scores(committed):
     assert (m["sonnet_right"], m["haiku_right"]) == (int(sonnet.sum()), int(haiku.sum()))
     only = (int((sonnet & ~haiku).sum()), int((haiku & ~sonnet).sum()))
     assert only == (m["only_sonnet_right"], m["only_haiku_right"])
-    assert m["p_value"] == stats.mcnemar_exact(*only)
+    assert m["p_value"] == pytest.approx(stats.mcnemar_exact(*only), rel=1e-12)
 
 
 def test_each_verdict_reads_as_its_rule(committed):
