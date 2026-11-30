@@ -21,10 +21,10 @@ key; a static copy of the examples page, solved by CI from Claude's committed re
   problems, answers flagged because fresh attempts disagreed were wrong 52.6% of the time,
   against a 24.4% base rate, and the flag caught 20 of the 29 wrong answers that passed every
   check ([details](#resampling-the-disagreement-flag-confirmed)).
-- **Exploratory: explanations with a false claim, halved.** Once the explainer also got the
-  solver's own test of what limits an integer program's answer, integer-program explanations
-  with a false claim went 21 → 10 of 73 by blind labels (Claude's, an LLM's, not a person's;
-  22 → 11 of all 88; development problems only: [details](docs/analysis/limits_claims.md)).
+- **A larger model did worse.** In this pipeline, built around Claude Haiku 5.5,
+  Claude Sonnet 5.5 (20x Haiku's token price) was right on 73.3% of answers against 82.1% for
+  Haiku, across three samples each (pre-registered, p = 0.004), at 10.9x the cost per correct
+  answer ([details](docs/second_model/SAMPLES_RESULTS.md)).
 
 Most of the project is the evaluation: five studies, each pre-registered and frozen before
 its test run, asking whether a solver in the loop helps at all, how often a wrong answer gets
@@ -75,7 +75,8 @@ Claude Sonnet 5.5. Every number in this README comes from [`results/eval.json`](
 [`results/followup.json`](results/followup.json),
 [`results/resampling.json`](results/resampling.json),
 [`results/second_model.json`](results/second_model.json) or
-[`results/second_model_samples.json`](results/second_model_samples.json) (the cost and latency table:
+[`results/second_model_samples.json`](results/second_model_samples.json) (the cost and latency table,
+and the first screen's token price and cost per correct answer:
 [`results/headline.json`](results/headline.json), computed from the runs' logs; each bullet
 marked exploratory: its own record in [`docs/analysis/`](docs/analysis/)), and a test checks
 it. A *silent* failure is a wrong answer that passed every check; a *loud*
@@ -197,6 +198,13 @@ for its first.
 
 Full write-up, with its one deviation (it changes no number in the report):
 [`docs/second_model/SAMPLES_RESULTS.md`](docs/second_model/SAMPLES_RESULTS.md).
+
+### Explanations (exploratory)
+
+- **Exploratory: explanations with a false claim, halved.** Once the explainer also got the
+  solver's own test of what limits an integer program's answer, integer-program explanations
+  with a false claim went 21 → 10 of 73 by blind labels (Claude's, an LLM's, not a person's;
+  22 → 11 of all 88; development problems only: [details](docs/analysis/limits_claims.md)).
 
 ## Limitations
 

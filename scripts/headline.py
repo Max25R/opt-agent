@@ -17,10 +17,19 @@ numbers that are already recorded, so that nothing in either is typed by hand.
   every number of the study in the README checked against that file, which has none (its
   deviation 2 until the owner dropped Sonnet's p90 on 2026-11-23:
   docs/second_model/DEVIATIONS.md).
+- **The two models** (the first screen's third bullet, the owner's request of 2026-11-30):
+  Claude Sonnet 5.5 against Claude Haiku 5.5 on the samples study's 121 problems, three
+  single-shot samples each. What a right answer cost is every answer's cost, from the runs'
+  logs (Haiku's three samples in runs/followup-test, Sonnet's sample 0 in runs/second-model and
+  its samples 1 and 2 in runs/second-model-samples), over the right answers that study's report
+  counts. Each sample's total cost is checked against the results file that reports it, where
+  one does (four of the six: Haiku's samples 1 and 2 over these problems are only in its log),
+  and every answer's cost against its token counts at pricing.PRICES, so the price ratio given
+  is the one the runs paid.
 
-Both land in results/headline.json: tests/test_headline.py rebuilds it, and
-tests/test_readme_numbers.py checks the README's table against it. The PNG needs matplotlib
-(requirements-docs.lock); its numbers are checked, its bytes aren't.
+All of it lands in results/headline.json: tests/test_headline.py rebuilds it, and
+tests/test_readme_numbers.py checks the README's table and that bullet against it. The PNG
+needs matplotlib (requirements-docs.lock); its numbers are checked, its bytes aren't.
 
 Run:  python scripts/headline.py                 # results/headline.json and docs/headline.png
       python scripts/headline.py --check OUT.png   # the JSON must be current; draws to OUT.png
@@ -34,13 +43,17 @@ from pathlib import Path
 
 import numpy as np
 
+from opt_agent import pricing
+
 ROOT = Path(__file__).resolve().parents[1]
 EVAL = ROOT / "results" / "eval.json"
 FOLLOWUP = ROOT / "results" / "followup.json"
 SECOND_MODEL = ROOT / "results" / "second_model.json"
+SAMPLES = ROOT / "results" / "second_model_samples.json"
 RUNS = {"nl4opt": ROOT / "runs" / "test" / "results.jsonl",
         "harder": ROOT / "runs" / "followup-test" / "results.jsonl",
-        "sonnet": ROOT / "runs" / "second-model" / "results.jsonl"}  # fmt: skip
+        "sonnet": ROOT / "runs" / "second-model" / "results.jsonl",
+        "sonnet-samples": ROOT / "runs" / "second-model-samples" / "results.jsonl"}  # fmt: skip
 OUT = ROOT / "results" / "headline.json"
 PNG = ROOT / "docs" / "headline.png"
 NL4OPT = ("baseline", "single-shot", "self-correction")
@@ -124,16 +137,78 @@ def cost_latency(e: dict, f: dict, s: dict) -> dict:
     return table
 
 
+# Each model's id and its single-shot samples 0 to 2 on the samples study's problems: the logs
+# that hold them, and which samples each holds.
+MODELS = {
+    "haiku": ("claude-haiku-5-5", ((RUNS["harder"], (0, 1, 2)),)),
+    "sonnet": ("claude-sonnet-5-5", ((RUNS["sonnet"], (0,)), (RUNS["sonnet-samples"], (1, 2)))),
+}
+
+
+def charged(item: dict) -> float:
+    """An answer's tokens at its model's price (its one call; no prompt caching). Always the
+    normal-length row: an answer with a longer prompt fails the check against its logged cost,
+    so the price ratio the record gives is the one every answer paid."""
+    price = pricing.PRICES[item["model_id"]][0]
+    return (item["input_tokens"] * price.input + item["output_tokens"] * price.output) / 1e6
+
+
+def models(s: dict, m: dict) -> dict:
+    """Claude Sonnet 5.5 against Claude Haiku 5.5, three single-shot samples each: each model's
+    cost per right answer, its answers' cost from the logs over the right answers
+    results/second_model_samples.json counts, and Sonnet's price per token as a multiple of
+    Haiku's. Refuses logs that don't hold one finished answer per problem and sample, an answer
+    not charged at its model's price, or a sample total that differs from a results file's."""
+    problems = {row["problem"] for row in m["scores"]}
+    reported = {("haiku", 0): s["spend"]["haiku"]["cost_usd"],
+                ("sonnet", 0): s["spend"]["sonnet"]["cost_usd"],
+                ("sonnet", 1): m["spend"]["sonnet_sample_1"]["cost_usd"],
+                ("sonnet", 2): m["spend"]["sonnet_sample_2"]["cost_usd"]}  # fmt: skip
+    record: dict = {"problems": len(problems), "samples": 3}
+    for model, (model_id, logs) in MODELS.items():
+        items = [i for path, samples in logs for i in answers(path)["single-shot"]
+                 if i["problem_id"] in problems and i.get("sample") in samples]  # fmt: skip
+        pairs = sorted((i["problem_id"], i["sample"]) for i in items)
+        if pairs != sorted((p, k) for p in problems for k in range(3)):
+            raise SystemExit(f"{model}: the logs don't hold one answer per problem and sample")
+        for i in items:
+            if (i["model_id"], i["outcome"]) != (model_id, "done") or not math.isclose(
+                i["cost_usd"], charged(i), rel_tol=1e-9
+            ):
+                raise SystemExit(f"{model}, {i['problem_id']}: not an answer at {model_id}'s price")
+        costs = [sum(i["cost_usd"] for i in items if i["sample"] == k) for k in range(3)]
+        for k, cost in enumerate(costs):
+            if (model, k) in reported and not math.isclose(cost, reported[model, k], rel_tol=1e-9):
+                raise SystemExit(f"{model}, sample {k}: the log doesn't give the results file's "
+                                 "total cost")  # fmt: skip
+        right = sum(m["right_by_sample"][model])
+        if right != m["s2"][f"{model}_right"]:
+            raise SystemExit(f"{model}: the report's right answers by sample don't add up")
+        total = sum(costs)
+        record[model] = {"answers": len(items), "right": right, "cost_usd_by_sample": costs,
+                         "cost_usd": total, "cost_per_right_answer_usd": total / right}  # fmt: skip
+    haiku, sonnet = (pricing.PRICES[MODELS[model][0]][0] for model in ("haiku", "sonnet"))
+    if not math.isclose(sonnet.input / haiku.input, sonnet.output / haiku.output):
+        raise SystemExit("Sonnet's price per token isn't one multiple of Haiku's")
+    record["price_ratio"] = sonnet.input / haiku.input
+    per_right = {model: record[model]["cost_per_right_answer_usd"] for model in MODELS}
+    record["cost_per_right_answer_ratio"] = per_right["sonnet"] / per_right["haiku"]
+    return record
+
+
 def compute() -> dict:
     e, f = json.loads(EVAL.read_text()), json.loads(FOLLOWUP.read_text())
-    s = json.loads(SECOND_MODEL.read_text())
+    s, m = json.loads(SECOND_MODEL.read_text()), json.loads(SAMPLES.read_text())
     return {
         "label": "descriptive: the figure's numbers are copied from results/eval.json and "
                  "results/followup.json; cost and latency per answer are computed from the "
                  "committed test runs' logs, each condition's total cost and median latency "
-                 "checked equal to its results file's (scripts/headline.py)",
+                 "checked equal to its results file's; the two models' cost per right answer, "
+                 "three single-shot samples each, from the same logs over the right answers "
+                 "results/second_model_samples.json counts (scripts/headline.py)",
         "figure": figure_numbers(e, f),
         "cost_latency": cost_latency(e, f, s),
+        "models": models(s, m),
     }  # fmt: skip
 
 

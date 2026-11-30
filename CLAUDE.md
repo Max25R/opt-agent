@@ -30,9 +30,14 @@ point is a trustworthy evaluation, not a demo.
   (the disagreement detector, the explanation checker), each checked against its own record
   in `docs/analysis/` (`tests/test_readme_numbers.py`, `EXPLORATORY`; the explanation
   checker's also against `limits_checker.json`, for ADR-0009's headline 21 → 10 and 22 → 11,
-  the owner's requests of 2026-11-21); the first screen's third headline bullet, also labeled
-  "Exploratory", which gives that headline again, against `limits_checker.json` alone (the
-  owner's request, 2026-11-22); and the cost and
+  the owner's requests of 2026-11-21); the Results section's bullet labeled "Exploratory" on
+  explanations, which gives that headline again, against `limits_checker.json` alone (the
+  owner's request, 2026-11-22; the first screen's third headline bullet until the owner moved
+  it there on 2026-11-30); the first screen's third headline bullet since then, on the two
+  models, against the samples study's S2 and `results/headline.json`'s `models`
+  (`MODELS_BULLET`: the price ratio and the cost per right answer, which `scripts/headline.py`
+  computes from the runs' logs, checking each sample's total against the results files that
+  report it and every answer's cost against its tokens at `pricing.PRICES`); and the cost and
   latency table near the top, checked against `results/headline.json` (`TABLE`), which
   `scripts/headline.py` computes from the committed test runs' logs after checking each
   condition's total cost and median latency against the results files (its two Claude Sonnet
@@ -60,13 +65,14 @@ slack-claim check) are done too. **Where things stand: the second-model study is
 the owner on 2026-11-22, analyzed the same day): S1 is inconclusive
 (`results/second_model.json`, `docs/second_model/RESULTS.md`, one deviation that changes no
 number in its report in `docs/second_model/DEVIATIONS.md`, where a second, the README's Sonnet
-p90, is recorded as removed on 2026-11-23); the README's first screen doesn't
-mention either second-model study in its three headline bullets, which is the owner's call
-(`docs/HANDOFF.md`, open item 22; the paragraph under them says five studies since
-2026-11-29). Its follow-up, the second-model samples study (Sonnet's samples 1 and 2, run by
+p90, is recorded as removed on 2026-11-23). Its follow-up, the second-model samples study
+(Sonnet's samples 1 and 2, run by
 the owner on 2026-11-23, analyzed 2026-11-29), is done too: S2 is not supported
 (`results/second_model_samples.json`, `docs/second_model/SAMPLES_RESULTS.md`, one deviation
-that changes no number in `docs/second_model/SAMPLES_DEVIATIONS.md`).** The resampling
+that changes no number in `docs/second_model/SAMPLES_DEVIATIONS.md`). Since 2026-11-30 (the
+owner's request) the README's first screen's third headline bullet compares the two models,
+three samples each, and ADR-0009's 21 → 10, the bullet it replaced, is in the Results section
+(`docs/HANDOFF.md`, open item 22).** The resampling
 study is done too (run by the owner on 2026-11-19, analyzed on 2026-11-20): R1 is supported
 (`results/resampling.json`, `docs/resampling/RESULTS.md`). ADR-0009 (2026-11-20): for an integer program the explainer
 also gets the solver's own test of what limits the answer (`src/opt_agent/limits.py`); the owner

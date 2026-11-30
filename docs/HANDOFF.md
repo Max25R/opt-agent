@@ -1,4 +1,4 @@
-# Handoff (2026-11-29)
+# Handoff (2026-11-30)
 
 Read CLAUDE.md first (rules, budget, gotchas), then this file: where things stand, every
 open item, and the environment. A new session needs nothing else; the full record of
@@ -42,8 +42,10 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
      write-up is `docs/second_model/SAMPLES_RESULTS.md` (rendered from it by
      `scripts/second_model_samples_results.py`), with one deviation that changes no number
      (`docs/second_model/SAMPLES_DEVIATIONS.md`). The README has a Results subsection and the
-     "One model" limitation covers both comparisons; the first screen's paragraph now says five
-     studies, and its three headline bullets are the owner's call (open item 22).
+     "One model" limitation covers both comparisons; the first screen's paragraph says five
+     studies, and since 2026-11-30 (the owner's request) its third headline bullet compares the
+     two models, three samples each; ADR-0009's 21 → 10, the bullet it replaced, is in the
+     Results section (open item 22, done).
    - **The demo's disagreement badge** (2026-11-20; "Current state") has a fifth example
      chosen to show its warning ("Freight cars", from the resampling run, its own replies),
      and since the owner's refresh (2026-11-21, $0.0136) every example compares five samples
@@ -56,7 +58,7 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
    and all 9 files match.
 
 ## Current state
-- **Everything is committed and pushed** (`main`, 2026-11-29; tags `m6-freeze`,
+- **Everything is committed and pushed** (`main`, 2026-11-30; tags `m6-freeze`,
   `amendment-3`, `amendment-4`, `amendment-5`, `followup-freeze`, `resampling-freeze`,
   `second-model-freeze`, `second-model-freeze-2`, `second-model-samples-freeze`), and CI's
   jobs (test on 3.12 and 3.13, types,
@@ -176,8 +178,21 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
   `limits_checker.json` as a third `EXPLORATORY` bullet). The accuracy table, the +6.3 pp,
   the cost and latency table and the demo screenshot follow, so CBC, Holm and McNemar are off
   the first screen. Since 2026-11-22 the cost table has two Claude Sonnet 5.5 rows (the
-  second-model study's two stages), below the first screen, which says nothing of that study
-  yet (open item 22).
+  second-model study's two stages), below the first screen.
+  **The third bullet, changed on 2026-11-30** (the owner's request, open item 22): it now
+  compares the two models with three samples each: the shares of answers right and the
+  pre-registered p from `results/second_model_samples.json`, and Sonnet's price per token and
+  cost per right answer as multiples of Haiku's from `results/headline.json`'s `models`, which
+  `scripts/headline.py` computes from the runs' logs (each sample's total checked against the
+  results file that reports it, where one does, and every answer's cost against its tokens at
+  `pricing.PRICES`). `tests/test_readme_numbers.py` checks it against those two parts
+  (`MODELS_BULLET`). ADR-0009's 21 → 10 bullet moved, word for word, to a Results subsection,
+  "Explanations (exploratory)", still checked against `limits_checker.json`, and a test keeps
+  it in the Results section. At 1440x900 the title, badges, sentence, demo link, figure and
+  three bullets still fit: in a preview (the method of 2026-11-22: GitHub's markdown API,
+  GitHub's README styles, a 924 px box) the bullets end at 768 px, and at the live page's
+  README width (838 px) the new bullet takes 3 lines, as the old one did, so the bullets end
+  787 px below the README box's top, as before (the paragraph under them, at 899 px).
 - **The polish list of 2026-11-18** (the owner's; each item its own commit, CI green each
   time, no API calls; decisions at the end of this file):
   - **The static demo** (item 1): `scripts/static_demo.py` builds the examples page as a
@@ -445,12 +460,13 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
    Expected about $9.32. Now that it has run, a change under `src/opt_agent/` makes its
    `check()` refuse at HEAD, as for the other studies; `python -m opt_agent.second_model_freeze`
    still verifies both tags, and `scripts/reproduce.py` rebuilds from `second-model-freeze-2`.
-22. **The README's first screen's three headline bullets: the owner's call** (2026-11-22, and
-   again 2026-11-29: "I'll decide those after seeing the numbers"). The paragraph under them
-   was fixed on 2026-11-29, at the owner's request: it said "three studies", and now says five
-   and that, with three samples each, Claude Sonnet 5.5 was right less often than Claude Haiku
-   5.5 (no number; checked by the README test like the rest). The bullets, the figure and the
-   tables on the first screen don't mention either second-model study.
+22. ~~The README's first screen's three headline bullets~~: decided by the owner on 2026-11-30.
+   The third bullet (ADR-0009's 21 → 10, exploratory) is replaced by the two models compared,
+   three samples each, and the 21 → 10 bullet moved to the Results section ("Current state",
+   the README's first screen). The first two bullets, the figure and the tables are unchanged.
+   The paragraph under the bullets was fixed on 2026-11-29, also at the owner's request: it
+   said "three studies", and now says five and that, with three samples each, Claude Sonnet 5.5
+   was right less often than Claude Haiku 5.5.
 23. ~~The second-model samples study~~: run (the owner's, 2026-11-23, 242 calls, $5.0263
    against the $7.00 cap; committed with the frozen analysis's report in `812b92c` on
    2026-11-29) and analyzed (2026-11-29): S2 is not supported ("Start here"). CI's reproduce
@@ -956,3 +972,39 @@ Logged as the owner asked: the simplest reasonable option, where the request did
   report, which stores each model's mean score as a share of its answers; the reply gave it as
   the report's share times 3, and the write-up and README keep the share, which the tests can
   check.
+
+## Decisions made without the owner (2026-11-30, the first screen's third bullet)
+- **The cost per correct answer is the three-sample figure,** as the owner asked if the
+  records support one, and they do: each model's samples 0 to 2 on the 121 problems are in
+  the committed logs, every answer one call with its cost. The owner's draft said "about 10x",
+  which is sample 0's ratio (`results/second_model.json`'s cost per right answer); the
+  three-sample ratio is higher (`results/headline.json`, `models`). The README gives it to one
+  decimal, since the number test reads a whole number as exact: rounded to a whole "x" it would
+  match nothing, and the record shouldn't store a rounded ratio to make it pass.
+- **"20x Haiku's token price"** holds for input and output tokens alike at prompts up to
+  100,000 tokens (above that, Haiku's price rises); no prompt here came near that. The record
+  takes the ratio from `pricing.PRICES`' normal rows and refuses an answer whose logged cost
+  isn't its tokens at those prices, so it's the price every one of these answers paid.
+- **The record:** `scripts/headline.py` adds `models` to `results/headline.json`; the figure's
+  numbers and the cost table's are unchanged, and the JSON was written without redrawing
+  `docs/headline.png`. Of the six sample totals, four are checked against the results files
+  that report them (Sonnet's three; Haiku's sample 0, in `results/second_model.json`); Haiku's
+  samples 1 and 2 over these 121 problems are only in its log, whose 128-problem totals the cost
+  table already checks against `results/followup.json`.
+- **The wording** is the owner's draft with a bold lead like the other two bullets ("A larger
+  model did worse."), Claude Haiku 5.5's full name at its first mention, "against" (the
+  README's word; it never says "vs"), and "p = 0.004" as the owner wrote it (the Results
+  subsection gives the same p to two significant digits).
+- **Where 21 → 10 went:** a new last Results subsection, "Explanations (exploratory)", with the
+  bullet word for word, so its `EXPLORATORY` check is unchanged; a new test keeps it between
+  "## Results" and "## Limitations". The Limitations bullet on the explanation checker still
+  gives it too, as before. The Results intro now says the first screen's token price and cost
+  per correct answer come from `results/headline.json`.
+- **The fit check** used the method of 2026-11-22 (a preview, since the page isn't pushed yet:
+  GitHub's markdown API, GitHub's README styles, a 924 px box, at 1440x900), with the badges
+  as 20 px placeholders so that no request carried the repository's path to a third party.
+  Then, on the live page at 1440x900 (the old README), a hidden copy of the third list item
+  holding the new text measured its height at GitHub's own width, and was removed: 3 lines,
+  the same as the old bullet's.
+- **CLAUDE.md** was updated too, though not asked: its hard rule described the old third
+  bullet's check, and "where things stand" pointed to open item 22.

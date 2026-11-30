@@ -18,13 +18,16 @@ docs/second_model/SAMPLES_RESULTS.md (scripts/second_model_samples_results.py), 
 IE 2310 summary
 (docs/ie2310/summary.md) against both. Three README bullets are exploratory, not results
 (EXPLORATORY): the disagreement detector's line and the explanation checker's (owner's
-request, 2026-11-19), and the first screen's headline on explanations (owner's request,
-2026-11-22), each checked against its own record in docs/analysis/ and left out of the
-rest; so is the cost and latency table near the top (TABLE, owner's request,
-2026-11-19), against results/headline.json, which scripts/headline.py computes from the
-committed test runs' logs. Its two Claude Sonnet 5.5 rows are checked against
-results/second_model.json too, as that study's section 7 says, and so have no p90 (owner,
-2026-11-23).
+request, 2026-11-19), and the headline on explanations (owner's request, 2026-11-22; on the
+first screen until 2026-11-30, in the Results section since), each checked against its own
+record in docs/analysis/ and left out of the rest; so is the cost and latency table near the
+top (TABLE, owner's request, 2026-11-19), against results/headline.json, which
+scripts/headline.py computes from the committed test runs' logs. Its two Claude Sonnet 5.5
+rows are checked against results/second_model.json too, as that study's section 7 says, and
+so have no p90 (owner, 2026-11-23). The first screen's third headline bullet (MODELS_BULLET,
+owner's request, 2026-11-30) compares the two models: it's checked against the samples
+study's S2 and results/headline.json's comparison of the two (the price per token and the cost
+per right answer, from the same logs), and left out of the rest.
 
 How a number in the README is read:
 - `-123` in backticks is a problem id, and `complexlp:14` a follow-up label: some string in
@@ -78,8 +81,9 @@ SAMPLES = ROOT / "results" / "second_model_samples.json"
 SAMPLES_RESULTS = ROOT / "docs" / "second_model" / "SAMPLES_RESULTS.md"
 # Each exploratory README bullet, by the words it starts with, and the records it comes from
 # (the explanation checker's also gives ADR-0009's headline, 21 → 10, from limits_checker.json:
-# the owner's request, 2026-11-21, which replaced the rule's count from limits_claims.json; the
-# first screen's third headline bullet gives it again: the owner's request, 2026-11-22).
+# the owner's request, 2026-11-21, which replaced the rule's count from limits_claims.json; a
+# bullet of its own gives it again, the owner's request of 2026-11-22: the first screen's third
+# headline bullet until 2026-11-30, when the owner moved it to the Results section).
 ANALYSIS = ROOT / "docs" / "analysis"
 EXPLORATORY = {
     "- **Exploratory: disagreement between attempts as a warning.**":
@@ -95,6 +99,17 @@ WRITE_UP = {"limits_checker": "limits_claims"}  # a record whose write-up has an
 # (scripts/headline.py writes it) and left out of the rest.
 HEADLINE = ROOT / "results" / "headline.json"
 TABLE = ("<!-- cost and latency: results/headline.json -->", "<!-- end of cost and latency -->")
+# The first screen's third headline bullet (owner, 2026-11-30): Claude Sonnet 5.5 against
+# Claude Haiku 5.5, three samples each, checked against the two parts of the records it comes
+# from, the samples study's S2 (the shares right, its p) and results/headline.json's "models"
+# (the price ratio and the cost per right answer), and left out of the rest.
+MODELS_BULLET = "- **A larger model did worse.**"
+
+
+def models_bullet_records() -> list[dict]:
+    return [json.loads(SAMPLES.read_text())["s2"], json.loads(HEADLINE.read_text())["models"]]
+
+
 IE2310_SUMMARY = ROOT / "docs" / "ie2310" / "summary.md"
 # Each checked document, the section of it that reports results (a heading with its level;
 # None: all of it), the results files its numbers come from, how many problem ids it must
@@ -163,9 +178,10 @@ def table(text: str) -> str:
 def section(text: str, heading: str | None) -> str:
     """From the line starting with `heading` ("## The rows", "### NL4Opt") to the next heading
     of its level or higher; the whole text for None. Fenced code blocks are left out, and so
-    are the exploratory bullets and the cost and latency table (each checked on its own)."""
+    are the exploratory bullets, the first screen's bullet on the two models and the cost and
+    latency table (each checked on its own)."""
     text = FENCED.sub(" ", text)
-    for marker in EXPLORATORY:
+    for marker in (*EXPLORATORY, MODELS_BULLET):
         if marker in text:
             text = text.replace(bullet(text, marker), " ")
     if TABLE[0] in text:
@@ -266,6 +282,25 @@ def test_each_exploratory_bullet_comes_from_its_own_record(marker):
     assert unmatched(line, [json.loads(r.read_text()) for r in records]) == []
     assert len(NUMBER.findall(line)) >= 4  # it has numbers to check
     assert marker not in section(text, None)  # and only here
+
+
+def test_the_explanation_headline_is_in_the_results_section():
+    """ADR-0009's 21 → 10, off the first screen since 2026-11-30 (the owner's request), stays in
+    the Results section, where the test above checks it against limits_checker.json."""
+    text = README.read_text()
+    marker = "- **Exploratory: explanations with a false claim, halved.**"
+    assert text.count(marker) == 1
+    assert text.index("\n## Results") < text.index(marker) < text.index("\n## Limitations")
+
+
+def test_the_first_screens_bullet_on_the_two_models_comes_from_its_records():
+    text = README.read_text()
+    line = bullet(text, MODELS_BULLET)
+    assert "](docs/second_model/SAMPLES_RESULTS.md)" in line  # its write-up
+    assert unmatched(line, models_bullet_records()) == []
+    assert len(NUMBER.findall(line)) >= 5  # it has numbers to check
+    assert text.count(MODELS_BULLET) == 1 and text.index(MODELS_BULLET) < text.index("\n## ")
+    assert MODELS_BULLET not in section(text, None)  # on the first screen, and only there
 
 
 def test_the_cost_and_latency_table_comes_from_its_own_record():
