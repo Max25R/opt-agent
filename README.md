@@ -335,8 +335,7 @@ answer). Two things can't be replayed: the LLM judges' labels came from chat ses
 committed as the sheets they filled in, and a new run would give new answers, since Claude
 samples at temperature 1.
 
-The pictures (the screenshot, and the figures of [`docs/ie2310/`](docs/ie2310/README.md), the
-agent's side of the IE 2310 course project) need the optional tools:
+The pictures (the screenshot and the figures) need the optional tools:
 `pip install -r requirements-docs.lock -c requirements.lock` and
 `python -m playwright install --only-shell chromium`.
 

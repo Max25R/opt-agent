@@ -271,9 +271,8 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
     rule: a dispute share always leads with the problem count and its denominator, and frozen
     files keep their wording.
 - **M7's demo and M8 are done** (2026-11-15): the demo (`src/opt_agent/demo/`, Docker, CI),
-  `scripts/reproduce.py` (every number replayed and rebuilt from the tags, in CI), the
-  rewritten README, and the IE 2310 kit (`docs/ie2310/`). The decisions are at the end of
-  this file.
+  `scripts/reproduce.py` (every number replayed and rebuilt from the tags, in CI) and the
+  rewritten README. The decisions are at the end of this file.
 - **M6 is done and frozen.** Tag `m6-freeze` = `8f522c0`, the commit both test runs ran on.
   Result of record: the pre-registered strict accuracy (`results/eval.json`). The M6 reports and
   `results/eval.json` rebuild byte-identical from the tag (`scripts/reproduce.py`, in CI;
@@ -379,8 +378,7 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
    owner's 4 `either` labels, though their `replaced` holds Claude's label. None is in the
    blind sample, the agreement statistic's only input, so no number depends on it; a fix
    (`return label.replaced` whenever it's set) would change no result.
-11. **Left to the IE 2310 teammate:** the time study, the flow charts and the project summary
-   in `docs/ie2310/` (never written by Claude).
+11. (Closed 2026-12-06. The number stays, so later items keep theirs.)
 12. **ADRs:** `docs/adr/` holds the retrospective 0001-0007, 0008 (the static demo,
    2026-11-18), 0009 (what limits an integer program, 2026-11-20) and an index (`README.md`);
    add a new one for any new design decision.
@@ -665,16 +663,6 @@ Logged here as the owner asked: the simplest reasonable option, where the reques
     `dev` extra (pytest, ruff, hypothesis). CI's `pictures` job (was `screenshot`) installs
     it from a fresh clone and runs both picture scripts. The demo page now renders the
     explanations' **bold** (DOM nodes only, no innerHTML).
-- **Step 3, the IE 2310 kit** (`docs/ie2310/`; no rubric was in the repository, so the layout
-  is my choice). `summary.md` (about 830 words, plain English, framed as verification versus
-  validation), `figures/` (accuracy with 95% intervals, silent and loud failures, cost; one
-  panel per study, light mode, the dataviz reference palette's first two slots), and
-  `numbers.md`/`numbers.csv` (every number with its JSON field; per-answer costs marked
-  derived), all from `scripts/ie2310.py`. Tests keep the table current and check every
-  number in the summary against the results files. The palette validator couldn't run (no
-  Node.js here); the two colors are the reference palette's slots 1 and 2, which it
-  documents as validated. Nothing of the teammate's parts (time study, flow charts,
-  summary) was written.
 
 ## Decisions made without the owner (session of 2026-11-18, the polish list)
 Logged as the owner asked: the simplest reasonable option, where the request didn't say.

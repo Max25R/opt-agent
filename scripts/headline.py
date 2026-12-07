@@ -213,9 +213,9 @@ def compute() -> dict:
 
 
 # ---- the figure -----------------------------------------------------------------------------
-# The repository's figure style (scripts/ie2310.py): the dataviz reference palette's slot 1
-# for the marks, text in text colors, recessive axes, a dot for the value and a line for its
-# 95% interval, every dot labeled. One series per panel, so the titles name it: no legend.
+# The repository's figure style: the dataviz reference palette's slot 1 for the marks, text
+# in text colors, recessive axes, a dot for the value and a line for its 95% interval, every
+# dot labeled. One series per panel, so the titles name it: no legend.
 
 INK, MUTED, GRID, SURFACE, BLUE = "#0b0b0b", "#52514e", "#e1e0d9", "#fcfcfb", "#2a78d6"
 

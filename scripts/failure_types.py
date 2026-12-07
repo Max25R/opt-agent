@@ -378,8 +378,8 @@ def copy_fixes(verdicts: dict) -> None:
             (FIX_OUT / Path(lab["fix"]).name).write_bytes((WORK / lab["fix"]).read_bytes())
 
 
-# Figure style: the same as scripts/ie2310.py (the dataviz reference palette's slots 1 and
-# 2, recessive axes, text in text colors, every bar labeled, one panel per study).
+# Figure style: the repository's (the dataviz reference palette's slots 1 and 2, recessive
+# axes, text in text colors, every bar labeled, one panel per study).
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 BLUE, ORANGE = "#2a78d6", "#eb6834"
 

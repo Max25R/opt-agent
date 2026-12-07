@@ -111,9 +111,9 @@ things stand, every open item and the environment are in `docs/HANDOFF.md`. **St
    `f36e812`); deviations in `docs/followup/DEVIATIONS.md`. Results: `results/followup.json`,
    written up in `docs/followup/RESULTS.md`. The demo: `src/opt_agent/demo/`.
 8. [x] **M8:** `scripts/reproduce.py` (every number replayed and rebuilt from the tags, in
-   CI), the README, `docs/EVALUATION.md` and `docs/DESIGN.md`, the screenshot, and the IE 2310
-   kit (`docs/ie2310/`). Two reviews: `docs/audit/2026-11-review.md` and
-   `docs/audit/2026-11-final-review.md` (its status line says what's left).
+   CI), the README, `docs/EVALUATION.md` and `docs/DESIGN.md`, and the screenshot. Two
+   reviews: `docs/audit/2026-11-review.md` and `docs/audit/2026-11-final-review.md` (its
+   status line says what's left).
 9. [x] **The resampling study** (2026-11-19): `docs/RESAMPLING_PREREGISTRATION.md` (approved
    by the owner with three edits), runner `src/opt_agent/resampling.py`, analysis
    `src/opt_agent/resampling_report.py`, gate `src/opt_agent/resampling_freeze.py`, frozen in
@@ -195,8 +195,6 @@ things stand, every open item and the environment are in `docs/HANDOFF.md`. **St
   milestone 3 corrections, is their call).
 - The picture tools (Playwright, matplotlib) belong in the optional `requirements-docs.lock`,
   never in `requirements.lock`, which both freezes fingerprint.
-- In `docs/ie2310/`, the time study, the flow charts and the project summary are the owner's
-  teammate's to write.
 - Scripts that ran at an earlier commit and don't run at HEAD are in `scripts/historical/`
   (its README says where each ran).
 - Known and unfixed: `docs/HANDOFF.md`, open items.
@@ -385,7 +383,6 @@ python scripts/reproduce.py --no-replay   # the rebuild alone (about 15 s)
 pip install -r requirements-docs.lock -c requirements.lock   # optional: Playwright, matplotlib
 python scripts/screenshot.py        # docs/demo.png headlessly, in its committed frame (needs: playwright install --only-shell chromium)
 python scripts/screenshot.py --check docs/demo.png   # a picture's margins against that frame
-python scripts/ie2310.py            # docs/ie2310/: the numbers table and the figures
 python scripts/headline.py          # the README's headline figure and cost/latency table: results/headline.json, docs/headline.png
 python -m opt_agent.demo            # the demo, examples mode (no key): http://127.0.0.1:8000
 python scripts/static_demo.py       # the demo as a static site (build/site; GitHub Pages, via CI)

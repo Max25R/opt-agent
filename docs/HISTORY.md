@@ -393,8 +393,7 @@ as such.
    write-up moved to `docs/EVALUATION.md` and the design to `docs/DESIGN.md`, and every
    README number checked; `docs/demo.png` (`scripts/screenshot.py` headlessly; CI keeps an
    artifact). The picture tools (Playwright, matplotlib) are in the optional
-   `requirements-docs.lock`, never in requirements.lock (which both freezes fingerprint). The IE 2310 kit is in `docs/ie2310/` (`scripts/ie2310.py`; the owner's
-   teammate writes the time study, flow charts and summary). Left for the owner: the repo's
+   `requirements-docs.lock`, never in requirements.lock (which both freezes fingerprint). Left for the owner: the repo's
    description and topics on GitHub (open items in `docs/HANDOFF.md`).
    The final review (2026-11-15, `docs/audit/2026-11-final-review.md`) lists what's left to
    fix. Its mechanical fixes and its five must-fix items are done (the must-fix ones on the

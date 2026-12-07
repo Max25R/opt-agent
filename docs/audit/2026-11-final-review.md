@@ -23,7 +23,7 @@ Tags: **must-fix** (wrong or misleading; fix before anyone relies on it), **shou
 **Status (2026-11-18, after the review):** M1-M5 were fixed on 2026-11-15 and S1-S11 on
 2026-11-16, each on the owner's go-ahead and with the owner's choices (S7 documented, not
 built; S8 moved to `scripts/historical/`; S9 a pure MIT `LICENSE` and a "How this was built"
-section; S2's limitations in the README and `docs/ie2310/summary.md`). Not done:
+section; S2's limitations in the README). Not done:
 - S9's repository description and topics: GitHub settings, the owner's to change (suggested
   text in `docs/HANDOFF.md`, open item 2).
 - S11's last bullet, the earlier audit's item 4 (rename the `owner` source of 4 labels): it
@@ -33,13 +33,14 @@ section; S2's limitations in the README and `docs/ie2310/summary.md`). Not done:
 The nice-to-have items were done on 2026-11-18 (commit "The final review's nice-to-have
 items"), except two the review gives as notes only: the stale status lines in frozen or tagged
 files (section 5), and the lightweight `followup-freeze` tag (no tag is rewritten). The
-findings below are kept as written.
+findings below are kept as written, except that references to files removed on 2026-12-06
+were taken out.
 
 **Must-fix**
 
 | # | finding | where |
 |---|---|---|
-| M1 | "Frozen before any test problem was opened" is false for both studies | README.md:7-8, docs/ie2310/summary.md:30 |
+| M1 | "Frozen before any test problem was opened" is false for both studies | README.md:7-8 |
 | M2 | Every NL4Opt failure is called a misread model with agreeing solvers, but the baseline has no solver and 6 of 8 shared failures are labeled key errors | README.md:34-36 |
 | M3 | The write-up omits pre-registered rows (lenient 266/274 for both solver conditions vs 264; without disputed reviews 260/266) | docs/EVALUATION.md:16-21, 76-81; README.md:27-31 |
 | M4 | DATA_NOTICE says ORLM's CC BY-NC answers are "never committed"; about 38 are cited in committed files | DATA_NOTICE.md:42-43 |
@@ -105,7 +106,7 @@ outbound call.
 ## 2. Claims
 
 - **must-fix (M1): "pre-registered and frozen before any test problem was opened"**
-  (README.md:7-8; docs/ie2310/summary.md:30, "before anyone looked at the test problems").
+  (README.md:7-8).
   False for both studies: Claude read and reviewed NL4Opt test problems to build the answer
   key, the LLM judges labeled 44 of them, and two test problems were used while building the
   agent (`data/nl4opt/exclusions.json`) — all before the freeze; and 7 follow-up problems were
@@ -184,9 +185,6 @@ outbound call.
   - README.md:56-57, "(95% CI -1.7 to 3.0 pp): no difference larger than 4 pp, and nothing
     stronger": a reader sees 3.0 and 4. RESULTS.md explains the rule (the smallest whole X
     with the interval inside ±X, on unrounded bounds); say so in a few words.
-  - README.md:117 mentions "the IE 2310 figures" without saying what IE 2310 is or linking
-    `docs/ie2310/`; docs/ie2310/README.md:14 lists "the summary" among the teammate's parts,
-    next to this kit's own summary.md.
   - The demo page says Claude writes "a linear program" (src/opt_agent/demo/page.html:79);
     the staffing example is an integer program.
 
@@ -195,8 +193,7 @@ Wilson intervals, which I recomputed independently for 264/274, every p = 1 and 
 discordant pairs, costs, latencies); H2's +6.3 pp, Holm p 0.0445, the McNemar Holm p 0.24 and
 the 1.38 pp from 8 cut-off replies; H1's interval (`score_ci_pp` [-1.65, 3.03]) and its
 4 pp rule; "6 of the 8 shared failures"; the integrality-bug bullet (DEVIATIONS.md section 3,
-268/274 in `amendment_4`); the related-work paragraph (venues, ORLM and IndustryOR); every
-value in docs/ie2310/numbers.md and numbers.csv against its cited field.
+268/274 in `amendment_4`); the related-work paragraph (venues, ORLM and IndustryOR).
 
 ## 3. Links
 

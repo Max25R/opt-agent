@@ -11,12 +11,11 @@ M6 write-up, docs/EVALUATION.md (the README's Evaluation section until the READM
 the "The rows" sections of Amendments 4 and 5 (docs/amendments/amendment-4.md,
 amendment-5.md), whose rows scripts/amendment4.py and amendment5.py generate into eval.json,
 docs/followup/RESULTS.md (scripts/followup_results.py), docs/resampling/RESULTS.md
-(scripts/resampling_results.py) and docs/second_model/RESULTS.md
+(scripts/resampling_results.py), docs/second_model/RESULTS.md
 (scripts/second_model_results.py; its one post hoc sentence's numbers come from
-docs/second_model/no_answer.json, which that script counts from the run's records),
-docs/second_model/SAMPLES_RESULTS.md (scripts/second_model_samples_results.py), and the
-IE 2310 summary
-(docs/ie2310/summary.md) against both. Three README bullets are exploratory, not results
+docs/second_model/no_answer.json, which that script counts from the run's records) and
+docs/second_model/SAMPLES_RESULTS.md (scripts/second_model_samples_results.py). Three README
+bullets are exploratory, not results
 (EXPLORATORY): the disagreement detector's line and the explanation checker's (owner's
 request, 2026-11-19), and the headline on explanations (owner's request, 2026-11-22; on the
 first screen until 2026-11-30, in the Results section since), each checked against its own
@@ -49,8 +48,8 @@ names ("p95"), link targets, dates, hypothesis names ("H1", "R2", "S1"), the ben
 "conditions 2 to 4", "samples 3 to 7", "samples 1 and 2", "stage 2", "deviation 1"), a
 significance level ("alpha 0.05") and an interval's ("95% Wilson"),
 "SHA-256", a cited
-paper's venue and year ("ICML 2024"), license versions ("CC BY-SA 4.0"), course numbers
-("IE 2310"), Python versions ("Python 3.12"), and fenced code blocks. Numbers written as
+paper's venue and year ("ICML 2024"), license versions ("CC BY-SA 4.0"), Python
+versions ("Python 3.12"), and fenced code blocks. Numbers written as
 words aren't checked, so results are written in digits.
 
 The check is by value, not by place: a small whole number like 3 matches many values. It
@@ -110,7 +109,6 @@ def models_bullet_records() -> list[dict]:
     return [json.loads(SAMPLES.read_text())["s2"], json.loads(HEADLINE.read_text())["models"]]
 
 
-IE2310_SUMMARY = ROOT / "docs" / "ie2310" / "summary.md"
 # Each checked document, the section of it that reports results (a heading with its level;
 # None: all of it), the results files its numbers come from, how many problem ids it must
 # cite at least, and how many numbers it must have at least (so a check can't pass by
@@ -129,7 +127,6 @@ CHECKED = [
     (RESAMPLING_RESULTS, None, (RESAMPLING,), 0, 40),
     (SECOND_MODEL_RESULTS, None, (SECOND_MODEL, SECOND_MODEL_NO_ANSWER), 0, 60),
     (SAMPLES_RESULTS, None, (SAMPLES,), 0, 60),
-    (IE2310_SUMMARY, None, (EVAL, FOLLOWUP), 0, 25),
 ]
 
 NOT_RESULTS = [
@@ -150,7 +147,6 @@ NOT_RESULTS = [
     r"\b95%(?= (?:Wilson|CI|bootstrap|interval|confidence))",  # an interval's level
     r"\b(?:ICML|ICLR|NeurIPS) \d{4}\b",  # a cited paper's venue and year
     r"\bCC BY(?:-[A-Z]{2})* \d\.\d\b",  # a license's version
-    r"\bIE \d{4}\b",  # a course number
     r"\bPython \d+\.\d+\b",  # a Python version, as in "Python 3.12 or newer"
     r"\bNL4Opt\b",  # the benchmark's name, whose 4 isn't a result
 ]
