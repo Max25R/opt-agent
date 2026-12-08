@@ -423,6 +423,19 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
 17. **The Agensi listing:** the owner uploads `skills/opt-agent/` to agensi.io by hand (its
    format: `name` equals the folder, a short description, executable scripts; all done).
    The repository's own plugin marketplace stays while CI's `plugin` job passes.
+   **Anthropic's plugin directory** (2026-12-07): `skills/opt-agent/` now has what the
+   directory needs (its own `.claude-plugin/plugin.json`, a README and a LICENSE), and
+   `claude plugin validate --profile directory` passes with one warning, no icon (the portal
+   takes an icon only at a plugin's first save, so add one before that if wanted). Not
+   submitted. Who can submit (claude.com/docs/directory/publish, read 2026-12-07): Pro, Max,
+   Ultra, Team or Enterprise, with Claude for Education not named, and on Team and Enterprise
+   only an Owner (or, on Enterprise, a role with the Directory permission). The listing
+   belongs to the organization that submits it, and the first organization to submit a
+   repository folder holds that listing, so a submission from Northeastern's organization
+   would keep it there. Whether the owner's Northeastern account can open the portal at all is
+   unchecked: the desktop app's browser pane wasn't signed in to claude.ai. Free routes that
+   need no Claude plan: Agensi (above) and claudemarketplaces.com (independent, not
+   Anthropic's; submit with a GitHub sign-in, an editor reviews).
 18. **The README's exploratory bullets** (the disagreement detector, the explanation checker)
    are checked against `docs/analysis/*.json`, not the results files: the one exception to
    the hard rule (CLAUDE.md). The resampling study's numbers are in
@@ -501,8 +514,13 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
   `.../actions/runs/RUN_ID/jobs` for each job's name, status and conclusion. In the sandbox a
   command needs the host listed (`api.github.com`; `github.com` for `git push`).
 - **CI's jobs:** test (3.12, 3.13), types, reproduce (macOS), demo-image, pictures, plugin
-  (Claude Code's CLI validates the marketplace and installs the skill from it), static-demo
-  and deploy-pages (main only).
+  (Claude Code's CLI validates the marketplace, then the plugin folder with the plugin
+  directory's checks, and installs the skill from it), static-demo and deploy-pages (main
+  only).
+- **The `claude` CLI** is on the owner's Mac (2.1.334 at `~/.local/bin/claude`, seen
+  2026-12-07): `claude plugin validate` runs in the sandbox (its telemetry is refused,
+  harmlessly), and CI's plugin job replays locally with `CLAUDE_CONFIG_DIR` set to a folder in
+  `$TMPDIR`, so nothing touches `~/.claude`.
 - **CI waits are capped at 30 minutes** (owner): poll every minute or two; if it isn't done
   by then, stop and report each job's name and status instead of waiting. A normal run takes
   about 10 minutes (the macOS `reproduce` job is the long one). The jobs' `timeout-minutes`
@@ -996,3 +1014,37 @@ Logged as the owner asked: the simplest reasonable option, where the request did
   the same as the old bullet's.
 - **CLAUDE.md** was updated too, though not asked: its hard rule described the old third
   bullet's check, and "where things stand" pointed to open item 22.
+
+## Decisions made without the owner (2026-12-07, the plugin directory)
+- **The plugin's root stays `skills/opt-agent/`,** with `SKILL.md` at its root: Claude Code
+  loads "a plugin with SKILL.md at its root, no skills/, and no skills key" as one skill, and
+  the validator lists it (`skills: opt-agent:opt-agent`) with the manifest present. So the
+  Agensi upload, the README's install commands and the marketplace entry don't change; the
+  folder gains `.claude-plugin/plugin.json`, `README.md` and `LICENSE`.
+- **`"version": "1.0.0"`,** reversing 2026-11-19's "no version, so updates follow the commit".
+  Without one, Claude Code's version for a GitHub source is the commit SHA, so every commit to
+  this repository (docs included) would be a new version, and the directory scans every
+  commit, with a reviewer publishing each version by default. With one, users update only when
+  it's raised, so `test_a_changed_skill_gets_a_new_version` fails when any file in the folder
+  changes, until plugin.json's version is raised and `RELEASED` set to the new version and the
+  digest the failure prints.
+- **The README** says what the plugin runs, writes, sends and fetches (the checklist asks for
+  all of it): the two scripts, PuLP's temporary files for CBC (written to the temp folder and
+  deleted after each solve, `pulp/apis/coin.py`), no network, and the one `pip install`. It
+  restates no number; it points to the README's results, as `SKILL.md` does. The install line
+  is the one the validator suggests (`/plugin install opt-agent --marketplace
+  Max25R/opt-agent`, Claude Code 2.1.275 or later).
+- **`LICENSE` is a copy of the root one,** byte for byte (a test checks): an install copies only
+  the folder, and MIT asks that its notice go with every copy. plugin.json also says `MIT`.
+- **The marketplace entry is unchanged** (strict by default, so plugin.json and the entry
+  merge); a test keeps the fields both set (description, license, repository, homepage,
+  keywords) equal. No author email in plugin.json: the portal asks for a contact email itself.
+- **CI's plugin job** pins Claude Code 2.1.334 instead of 2.1.311 (the version tested here,
+  which has `--profile directory`; whether 2.1.311 has it wasn't checked) and adds `claude
+  plugin validate --profile directory ./skills/opt-agent`, without `--strict`, so the icon
+  warning doesn't fail it. The job's whole sequence passed locally in a throwaway config
+  folder.
+- **The whole repository against the directory's limits** (HEAD's tree, 2026-12-07): 23.8 MiB
+  archived (limit 50), 109.5 MiB unpacked (limit 256), 4,638 files and folders (limit 10,000);
+  no names invalid on Windows, no `.gitattributes`, no links or submodules. `runs/` is 102.5 MiB
+  of the unpacked size, so committed runs are what would reach a limit.

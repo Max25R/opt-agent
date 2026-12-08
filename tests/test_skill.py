@@ -5,6 +5,7 @@ the repository's plugin marketplace entry for it. No API calls: the example repl
 committed replies."""
 
 import ast
+import hashlib
 import importlib.util
 import json
 import os
@@ -129,3 +130,43 @@ def test_the_repository_is_a_marketplace_for_the_skill():
     anchor = entry["homepage"].split("#")[1]
     assert anchor == "use-it-as-an-agent-skill"
     assert "\n## Use it as an Agent Skill\n" in (ROOT / "README.md").read_text()
+
+
+def test_the_skill_folder_is_a_plugin_the_directory_can_take():
+    """Anthropic's plugin directory takes a folder only with its own manifest, a README of at
+    least 40 words and a license, and Claude Code's validator warns without a version, a
+    description and an author (the pre-submission checklist, read 2026-12-07). CI's plugin job
+    also runs the validator's own directory checks on the folder."""
+    manifest = json.loads((SKILL / ".claude-plugin" / "plugin.json").read_text())
+    assert manifest["name"] == SKILL.name
+    assert manifest["version"] and manifest["description"] and manifest["author"]["name"]
+    assert len((SKILL / "README.md").read_text().split()) >= 40
+    # An install copies only this folder, and MIT asks that its notice go with every copy.
+    assert (SKILL / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes()
+    (entry,) = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["plugins"]
+    for key in ("description", "license", "repository", "homepage", "keywords"):
+        assert entry[key] == manifest[key], key  # the marketplace's copy says the same
+
+
+# The skill's files as released, and the version they went out as. Claude Code updates an
+# installed plugin only when plugin.json's version changes (and the directory asks for a new
+# version with every release), so a changed file here must come with a new version.
+RELEASED = ("1.0.0", "59a571f9922a7c93dc037aa7fe708b97b22911412a0c4b980652c1889b04cc35")
+
+
+def skill_digest() -> str:
+    """One SHA-256 over every file a plugin install copies: each path and its own SHA-256."""
+    files = {path.relative_to(SKILL).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+             for path in SKILL.rglob("*")
+             if path.is_file()
+             and not {"__pycache__", ".DS_Store"} & set(path.relative_to(SKILL).parts)}  # fmt: skip
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+def test_a_changed_skill_gets_a_new_version():
+    version = json.loads((SKILL / ".claude-plugin" / "plugin.json").read_text())["version"]
+    released = (version, skill_digest())
+    assert released == RELEASED, (
+        f"skills/opt-agent/ changed: raise plugin.json's version, then set RELEASED to "
+        f"the new version and this digest: {released}"
+    )
