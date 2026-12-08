@@ -432,10 +432,13 @@ decisions is `docs/HISTORY.md` (to M8) and the decision logs at the end of this 
    only an Owner (or, on Enterprise, a role with the Directory permission). The listing
    belongs to the organization that submits it, and the first organization to submit a
    repository folder holds that listing, so a submission from Northeastern's organization
-   would keep it there. Whether the owner's Northeastern account can open the portal at all is
-   unchecked: the desktop app's browser pane wasn't signed in to claude.ai. Free routes that
-   need no Claude plan: Agensi (above) and claudemarketplaces.com (independent, not
-   Anthropic's; submit with a GitHub sign-in, an editor reviews).
+   would keep it there. **The owner's Northeastern account can't submit** (checked
+   2026-12-07, signed in to the portal at claude.ai/directory/manage): it has no access to
+   submissions from Northeastern University; an organization owner would have to grant the
+   Directory permission, or the owner would switch to a personal Pro, Max or Ultra account.
+   Free routes that need no Claude plan: Agensi (above) and claudemarketplaces.com
+   (independent, not Anthropic's; submit with a GitHub sign-in, an editor reviews; not listed
+   there on 2026-12-07).
 18. **The README's exploratory bullets** (the disagreement detector, the explanation checker)
    are checked against `docs/analysis/*.json`, not the results files: the one exception to
    the hard rule (CLAUDE.md). The resampling study's numbers are in
